@@ -4,6 +4,10 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nexos.app.core.model.PerformanceMode
+import com.nexos.app.dashboard.model.GraphMetric
+import com.nexos.app.dashboard.model.GraphPoint
+import com.nexos.app.dashboard.model.GraphSeries
+import com.nexos.app.dashboard.model.SessionSample
 import com.nexos.app.dashboard.model.SessionStats
 import com.nexos.app.monitoring.MonitoringManager
 import com.nexos.app.monitoring.model.MonitoringSnapshot
@@ -12,7 +16,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /**
  * LandscapeDashboardViewModel — owns the landscape dashboard state.
@@ -39,13 +42,16 @@ class LandscapeDashboardViewModel private constructor(
     val currentMode: StateFlow<PerformanceMode> = _currentMode.asStateFlow()
 
     private var sessionStartMillis: Long = 0
-    private var samples = mutableListOf<SessionSample>()
+
+    private val samples = mutableListOf<SessionSample>()
 
     init {
-        manager.snapshot.collect { snap ->
-            _snapshot.value = snap
-            if (isMonitoring) {
-                recordSample(snap)
+        viewModelScope.launch {
+            manager.snapshot.collect { snap ->
+                _snapshot.value = snap
+                if (snap != null && _isMonitoring.value) {
+                    recordSample(snap)
+                }
             }
         }
     }
@@ -78,19 +84,11 @@ class LandscapeDashboardViewModel private constructor(
         val stats = _sessionStats.value ?: return null
         val durationSeconds = (endMillis - sessionStartMillis) / 1000
 
-        val avgCpu = if (samples.isNotEmpty()) {
-            samples.map { it.cpuUsagePercent }.filterNotNull().averageOrNull()
-        } else null
-        val avgGpu = if (samples.isNotEmpty()) {
-            samples.map { it.gpuUsagePercent }.filterNotNull().averageOrNull()
-        } else null
-        val avgRam = if (samples.isNotEmpty()) {
-            samples.map { it.ramUsagePercent }.filterNotNull().averageOrNull()
-        } else null
+        val avgCpu = samples.mapNotNull { it.cpuUsagePercent }.averageOrNull()
+        val avgGpu = samples.mapNotNull { it.gpuUsagePercent }.averageOrNull()
+        val avgRam = samples.mapNotNull { it.ramUsagePercent }.averageOrNull()
         val maxTemp = samples.mapNotNull { it.temperatureCelsius }.maxOrNull()
-        val avgFps = if (samples.isNotEmpty()) {
-            samples.map { it.fps }.filterNotNull().averageOrNull()
-        } else null
+        val avgFps = samples.mapNotNull { it.fps }.averageOrNull()
 
         val finalStats = stats.copy(
             endTimeMillis = endMillis,
@@ -116,37 +114,13 @@ class LandscapeDashboardViewModel private constructor(
         }
     }
 
-    private fun recordSample(snap: MonitoringSnapshot) {
-        val sample = SessionSample(
-            timestampMillis = snap.timestampMillis,
-            cpuUsagePercent = snap.cpuUsagePercent.value,
-            gpuUsagePercent = snap.gpuUsagePercent.value,
-            ramUsagePercent = snap.ramUsagePercent.value,
-            temperatureCelsius = snap.deviceTemperatureCelsius.value,
-            fps = snap.fps.value,
-        )
-        samples += sample
-
-        // Keep only the last 300 samples (5 minutes at 1 sample/sec)
-        if (samples.size > 300) {
-            samples = samples.drop(samples.size - 300).toMutableList()
-        }
-
-        // Update running stats
-        _sessionStats.value?.let { current ->
-            _sessionStats.value = current.copy(
-                durationSeconds = (System.currentTimeMillis() - sessionStartMillis) / 1000
-            )
-        }
-    }
-
     /**
      * Get graph series for the last N samples of a given metric.
      */
-    fun graphSeries(metric: GraphMetric, maxPoints: Int = 60): com.nexos.app.dashboard.model.GraphSeries {
+    fun graphSeries(metric: GraphMetric, maxPoints: Int = 60): GraphSeries {
         val recent = samples.takeLast(maxPoints)
         val points = recent.map { sample ->
-            com.nexos.app.dashboard.model.GraphPoint(
+            GraphPoint(
                 timestampMillis = sample.timestampMillis,
                 value = when (metric) {
                     GraphMetric.CPU -> sample.cpuUsagePercent
@@ -157,7 +131,7 @@ class LandscapeDashboardViewModel private constructor(
                 },
             )
         }
-        return com.nexos.app.dashboard.model.GraphSeries(
+        return GraphSeries(
             name = metric.displayName,
             color = metric.color,
             points = points,
@@ -165,24 +139,31 @@ class LandscapeDashboardViewModel private constructor(
         )
     }
 
+    private fun recordSample(snapshot: MonitoringSnapshot) {
+        samples.add(
+            SessionSample(
+                timestampMillis = snapshot.timestampMillis,
+                cpuUsagePercent = snapshot.cpuUsagePercent.value,
+                gpuUsagePercent = snapshot.gpuUsagePercent.value,
+                ramUsagePercent = snapshot.ramUsagePercent.value,
+                temperatureCelsius = snapshot.deviceTemperatureCelsius.value,
+                fps = snapshot.fps.value,
+            )
+        )
+        while (samples.size > MAX_SAMPLES) {
+            samples.removeAt(0)
+        }
+    }
+
     companion object {
+        private const val MAX_SAMPLES = 600
+
         fun create(context: Context): LandscapeDashboardViewModel {
             return LandscapeDashboardViewModel(context.applicationContext)
         }
     }
 }
 
-/**
- * Available graph metrics with their display properties.
- */
-enum class GraphMetric(
-    val displayName: String,
-    val color: Long,
-    val unit: String
-) {
-    CPU("CPU", 0xFF00D4FF.toInt().toLong(), "%"),
-    GPU("GPU", 0xFF00B4E8.toInt().toLong(), "%"),
-    RAM("RAM", 0xFFA8B2C8.toInt().toLong(), "%"),
-    TEMP("Temp", 0xFFFF4444.toInt().toLong(), "°C"),
-    FPS("FPS", 0xFF00E5A0.toInt().toLong(), "fps");
-}
+/** Mean of a list, or null when the list is empty (never a fake zero). */
+private fun List<Float>.averageOrNull(): Float? =
+    if (isEmpty()) null else sum() / size

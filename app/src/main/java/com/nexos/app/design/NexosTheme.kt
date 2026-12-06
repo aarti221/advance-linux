@@ -1,17 +1,26 @@
 package com.nexos.app.design
 
+import android.os.Build
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
-import android.os.Build
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.background
 
-private val DarkColorScheme = androidx.compose.material3.darkColorScheme(
+private val DarkColorScheme = darkColorScheme(
     primary = NexosColors.Primary,
     secondary = NexosColors.Secondary,
     background = NexosColors.Background,
@@ -22,6 +31,24 @@ private val DarkColorScheme = androidx.compose.material3.darkColorScheme(
     onBackground = NexosColors.TextOnBackground,
     onSurface = NexosColors.TextOnSurface,
     outline = NexosColors.GlassStroke,
+)
+
+/**
+ * Material 3 Typography assembled from the Nexos text tokens.
+ * The tokens keep their explicit colors; MaterialTheme supplies the shapes.
+ */
+private val NexosMaterialTypography = Typography(
+    displayLarge = NexosTypography.DisplayLarge,
+    displayMedium = NexosTypography.DisplayMedium,
+    headlineLarge = NexosTypography.HeadlineLarge,
+    headlineMedium = NexosTypography.HeadlineMedium,
+    headlineSmall = NexosTypography.HeadlineSmall,
+    bodyLarge = NexosTypography.BodyLarge,
+    bodyMedium = NexosTypography.BodyMedium,
+    bodySmall = NexosTypography.BodySmall,
+    labelLarge = NexosTypography.LabelLarge,
+    labelMedium = NexosTypography.LabelMedium,
+    labelSmall = NexosTypography.LabelSmall,
 )
 
 /**
@@ -49,7 +76,7 @@ fun NexosTheme(
 
     MaterialTheme(
         colorScheme = colorScheme,
-        typography = NexosTypography,
+        typography = NexosMaterialTypography,
         content = content
     )
 }
@@ -60,34 +87,37 @@ fun NexosTheme(
  */
 @Composable
 fun NexosSurface(
-    modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier,
+    modifier: Modifier = Modifier,
     fillAlpha: Float = 0.06f,
     strokeAlpha: Float = 0.18f,
     roundedShapeDp: Dp = 16.dp,
     content: @Composable () -> Unit,
 ) {
-    androidx.compose.foundation.layout.Box(
+    val shape = RoundedCornerShape(roundedShapeDp)
+    Box(
         modifier = modifier
             .background(
-                brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                brush = Brush.verticalGradient(
                     colors = listOf(
                         NexosColors.Surface.copy(alpha = fillAlpha),
                         NexosColors.SurfaceVariant.copy(alpha = fillAlpha * 0.8f),
                     ),
                 ),
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(roundedShapeDp),
-                border = androidx.compose.foundation.BorderStroke(
+                shape = shape,
+            )
+            .border(
+                border = BorderStroke(
                     width = 1.dp,
-                    brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                    brush = Brush.verticalGradient(
                         colors = listOf(
                             NexosColors.Primary.copy(alpha = strokeAlpha),
                             NexosColors.Secondary.copy(alpha = strokeAlpha * 0.6f),
                         ),
                     ),
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(roundedShapeDp),
                 ),
+                shape = shape,
             ),
-        contentAlignment = androidx.compose.ui.Alignment.Center,
+        contentAlignment = Alignment.Center,
     ) {
         content()
     }

@@ -3,28 +3,32 @@ package com.nexos.app.dashboard
 import android.app.Activity
 import android.content.Context
 import android.content.pm.ActivityInfo
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import kotlinx.coroutines.delay
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,7 +36,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.nexos.app.util.viewModelFactory
 import com.nexos.app.core.model.PerformanceMode
 import com.nexos.app.dashboard.components.MiniGraph
 import com.nexos.app.dashboard.components.PerformanceGraph
@@ -41,13 +44,10 @@ import com.nexos.app.dashboard.model.SessionStats
 import com.nexos.app.deviceintelligence.model.DataProvenance
 import com.nexos.app.monitoring.model.MonitoringSnapshot
 import com.nexos.app.design.NexosColors
-import com.nexos.app.design.NexosMotion
 import com.nexos.app.design.NexosTypography
 import com.nexos.app.design.components.ElectricButton
 import com.nexos.app.design.components.GlassCard
 import com.nexos.app.design.components.GlassSurface
-import androidx.compose.material.icons.filled.*
-import androidx.compose.foundation.layout.fillMaxHeight
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -60,7 +60,7 @@ fun LandscapeDashboardScreen(
 ) {
     val context: Context = LocalContext.current
     val viewModel: LandscapeDashboardViewModel = viewModel(
-        factory = viewModelFactory { LandscapeDashboardViewModel.create(context) }
+        factory = com.nexos.app.util.viewModelFactory { LandscapeDashboardViewModel.create(context) }
     )
 
     val snapshot by viewModel.snapshot.collectAsState()
@@ -89,15 +89,12 @@ fun LandscapeDashboardScreen(
         }
     }
 
-    // Count session time
-    LaunchedEffect(isMonitoring) {
-        if (isMonitoring) {
-            var seconds = 0L
-            while (isMonitoring) {
-                delay(1000)
-                seconds++
-                sessionSeconds = seconds
-            }
+    // Count session time with a lightweight one-second tick (no Thread.sleep).
+    LaunchedEffect(sessionStats?.startTimeMillis) {
+        val start = sessionStats?.startTimeMillis ?: return@LaunchedEffect
+        while (true) {
+            sessionSeconds = (System.currentTimeMillis() - start) / 1000
+            kotlinx.coroutines.delay(1000)
         }
     }
 
@@ -117,7 +114,7 @@ fun LandscapeDashboardScreen(
                     onNavigateBack()
                 }) {
                     Icon(
-                        imageVector = Icons.Default.ArrowBack,
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = "Back",
                         tint = Color.White,
                     )
@@ -130,7 +127,7 @@ fun LandscapeDashboardScreen(
                         onDashboardClose()
                     },
                     text = "Close Dashboard",
-                    modifier = androidx.compose.foundation.layout.padding(horizontal = 8.dp),
+                    modifier = Modifier.padding(horizontal = 8.dp),
                 )
             },
             colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
@@ -185,19 +182,19 @@ fun LandscapeDashboardScreen(
                     ElectricButton(
                         onClick = { viewModel.setMode(PerformanceMode.Standard) },
                         text = "Standard",
-                        modifier = androidx.compose.foundation.layout.width(70.dp).height(32.dp),
+                        modifier = Modifier.width(70.dp).height(32.dp),
                         enabled = currentMode != PerformanceMode.Standard,
                     )
                     ElectricButton(
                         onClick = { viewModel.setMode(PerformanceMode.Balanced) },
                         text = "Balanced",
-                        modifier = androidx.compose.foundation.layout.width(70.dp).height(32.dp),
+                        modifier = Modifier.width(70.dp).height(32.dp),
                         enabled = currentMode != PerformanceMode.Balanced,
                     )
                     ElectricButton(
                         onClick = { viewModel.setMode(PerformanceMode.Performance) },
                         text = "Performance",
-                        modifier = androidx.compose.foundation.layout.width(80.dp).height(32.dp),
+                        modifier = Modifier.width(80.dp).height(32.dp),
                         enabled = currentMode != PerformanceMode.Performance,
                     )
                 }
@@ -207,7 +204,6 @@ fun LandscapeDashboardScreen(
         // Tab navigation
         TabRow(
             selectedTabIndex = selectedTab,
-            onTabClick = { selectedTab = it },
             modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
         ) {
             tabs.forEachIndexed { index, tab ->
@@ -364,10 +360,10 @@ private fun OverviewZone(
                         color = NexosColors.TextDim,
                     )
                     snapshot?.let { snap ->
-                        VitalRow(label = "RAM", value = snap.ramUsagePercent.value?.let { "${it.toInt()}%" } ?: "--", unit = "%")
-                        VitalRow(label = "Battery", value = snap.batteryLevelPercent.value?.let { "${it}%" } ?: "--", unit = "%")
-                        VitalRow(label = "Temp", value = snap.deviceTemperatureCelsius.value?.let { "${it.toInt()}°C" } ?: "--", unit = "°C")
-                        VitalRow(label = "Refresh", value = snap.refreshRateHz.value?.let { "${it.toInt()} Hz" } ?: "--", unit = "Hz")
+                        MetricDetailRow(label = "RAM", value = snap.ramUsagePercent.value?.let { "${it.toInt()}%" } ?: "--", provenance = snap.ramUsagePercent.provenance)
+                        MetricDetailRow(label = "Battery", value = snap.batteryLevelPercent.value?.let { "${it}%" } ?: "--", unit = "%", provenance = snap.batteryLevelPercent.provenance)
+                        MetricDetailRow(label = "Temp", value = snap.deviceTemperatureCelsius.value?.let { "${it.toInt()}°C" } ?: "--", unit = "°C", provenance = snap.deviceTemperatureCelsius.provenance)
+                        MetricDetailRow(label = "Refresh", value = snap.refreshRateHz.value?.let { "${it.toInt()} Hz" } ?: "--", unit = "Hz", provenance = snap.refreshRateHz.provenance)
                     }
                 }
             }
@@ -502,11 +498,11 @@ private fun OptimizationZone(
                         ElectricButton(
                             onClick = { onModeChange(mode) },
                             text = "Select",
-                            modifier = androidx.compose.foundation.layout.width(70.dp).height(32.dp),
+                            modifier = Modifier.width(70.dp).height(32.dp),
                             enabled = currentMode != mode,
                         )
                     }
-                    androidx.compose.foundation.layout.Divider(
+                    HorizontalDivider(
                         color = NexosColors.GlassStrokeSoft,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -588,7 +584,7 @@ private fun StatsZone(
                     StatRow(label = "Avg GPU", value = stats.avgGpuPercent?.let { "${it.toInt()}%" } ?: "--")
                     StatRow(label = "Avg RAM", value = stats.avgRamPercent?.let { "${it.toInt()}%" } ?: "--")
                     StatRow(label = "Max Temp", value = stats.maxTemperatureCelsius?.let { "${it.toInt()}°C" } ?: "--")
-                    StatRow(label = "Avg FPS", value = stats.avgFps?.let { "${it.toInt()}" } ?: "--")
+                    StatRow(label = "Avg FPS", value = stats.avgFps?.let { "${it.toInt()} fps" } ?: "--")
                     StatRow(label = "Profile", value = stats.activeProfile.label)
                 }
             }
@@ -633,7 +629,7 @@ private fun VitalRow(label: String, value: String, unit: String = "") {
 private fun MetricDetailRow(
     label: String,
     value: String,
-    provenance: DataProvenance,
+    provenance: com.nexos.app.deviceintelligence.model.DataProvenance,
 ) {
     androidx.compose.foundation.layout.Row(
         modifier = Modifier.fillMaxWidth(),
@@ -693,11 +689,11 @@ private fun formatSessionTime(seconds: Long): String {
 /**
  * Provenance tag for display.
  */
-private fun provenanceTag(provenance: DataProvenance): String {
+private fun provenanceTag(provenance: com.nexos.app.deviceintelligence.model.DataProvenance): String {
     return when (provenance) {
-        DataProvenance.MEASURED -> "[measured]"
-        DataProvenance.SYSTEM_REPORTED -> "[system]"
-        DataProvenance.ESTIMATED -> "[estimated]"
-        DataProvenance.UNAVAILABLE -> "[unavailable]"
+        com.nexos.app.deviceintelligence.model.DataProvenance.MEASURED -> "[measured]"
+        com.nexos.app.deviceintelligence.model.DataProvenance.SYSTEM_REPORTED -> "[system]"
+        com.nexos.app.deviceintelligence.model.DataProvenance.ESTIMATED -> "[estimated]"
+        com.nexos.app.deviceintelligence.model.DataProvenance.UNAVAILABLE -> "[unavailable]"
     }
 }

@@ -1,8 +1,13 @@
 package com.nexos.app.design
 
-import androidx.compose.animation.*
-import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 
 /**
  * NEXOS Motion System — smooth but not slow.
@@ -10,31 +15,31 @@ import androidx.compose.animation.core.FastOutSlowInEasing
  */
 object NexosMotion {
 
-    // Duration tokens
-    val DurationInstant = 0L
-    val DurationFast = 120L
-    val DurationNormal = 240L
-    val DurationSlow = 380L
+    // Duration tokens (milliseconds)
+    const val DurationInstant = 0
+    const val DurationFast = 120
+    const val DurationNormal = 240
+    const val DurationSlow = 380
 
     // Easing curves
     val EaseStandard = FastOutSlowInEasing
     val EaseExpressive = LinearOutSlowInEasing
 
     // Spring specs for physical-feeling transitions
-    val SpringGentle = spring(
+    val SpringGentle: FiniteAnimationSpec<Float> = spring(
         dampingRatio = Spring.DampingRatioMediumLowBouncy,
         stiffness = Spring.StiffnessLow,
     )
 
-    val SpringCrisp = spring(
+    val SpringCrisp: FiniteAnimationSpec<Float> = spring(
         dampingRatio = Spring.DampingRatioNoBouncy,
         stiffness = Spring.StiffnessMedium,
     )
 
     // Standard tween specs
-    val TweenFast = tween(durationMillis = DurationFast, easing = EaseStandard)
-    val TweenNormal = tween(durationMillis = DurationNormal, easing = EaseStandard)
-    val TweenSlow = tween(durationMillis = DurationSlow, easing = EaseExpressive)
+    val TweenFast: FiniteAnimationSpec<Float> = tween(durationMillis = DurationFast, easing = EaseStandard)
+    val TweenNormal: FiniteAnimationSpec<Float> = tween(durationMillis = DurationNormal, easing = EaseStandard)
+    val TweenSlow: FiniteAnimationSpec<Float> = tween(durationMillis = DurationSlow, easing = EaseExpressive)
 
     // Screen transition specs
     val SlideIn = TweenNormal
@@ -48,7 +53,7 @@ object NexosMotion {
     val OverlayExpand = TweenNormal
 
     // Pulse animation (repeating)
-    val PulseRepeat = infiniteRepeatable(
+    val PulseRepeat: androidx.compose.animation.core.InfiniteRepeatableSpec<Float> = infiniteRepeatable(
         animation = tween(
             durationMillis = 2000,
             easing = EaseStandard,

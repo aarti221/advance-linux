@@ -6,7 +6,7 @@ import com.nexos.app.deviceintelligence.model.DataProvenance
  * A single live monitoring sample.
  * Every sample carries its provenance so the UI never mislabels estimated as measured.
  */
-data class MonitoringMetric<T>(
+data class MonitoringMetric<out T>(
     val name: String,
     val value: T?,
     val unit: String?,
@@ -25,7 +25,11 @@ data class MonitoringMetric<T>(
         fun <T> estimated(name: String, value: T, unit: String? = null) =
             MonitoringMetric(name, value, unit, DataProvenance.ESTIMATED, true, System.currentTimeMillis())
 
-        fun <T> unavailable(name: String, reason: String, unit: String? = null) =
+        /**
+         * No value exists, so this is typed as MonitoringMetric<Nothing>, which is a
+         * subtype of every MonitoringMetric<T> because the class is covariant.
+         */
+        fun unavailable(name: String, reason: String, unit: String? = null): MonitoringMetric<Nothing> =
             MonitoringMetric(name, null, unit, DataProvenance.UNAVAILABLE, false, System.currentTimeMillis(), reason)
     }
 }

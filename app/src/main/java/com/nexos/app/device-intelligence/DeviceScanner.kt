@@ -117,23 +117,23 @@ class DeviceScanner internal constructor(
             manufacturer = sysId["manufacturer"]?.let { TelemetryMetric.systemReported(it) } ?: TelemetryMetric.unavailable("not detected"),
             model = sysId["model"]?.let { TelemetryMetric.systemReported(it) } ?: TelemetryMetric.unavailable("not detected"),
             androidVersion = androidKernel["androidVersion"]?.let { TelemetryMetric.systemReported(it) } ?: TelemetryMetric.unavailable("not detected"),
-            apiLevel = androidKernel["apiLevel"]?.let { TelemetryMetric.systemReported(it.toInt()) } ?: TelemetryMetric.unavailable("not detected"),
+            apiLevel = androidKernel["apiLevel"]?.toIntOrNull()?.let { TelemetryMetric.systemReported(it) } ?: TelemetryMetric.unavailable("not detected"),
             kernelVersion = androidKernel["kernelVersion"]?.let { TelemetryMetric.systemReported(it) } ?: TelemetryMetric.unavailable("not detected"),
-            cpuCores = cpu["cores"]?.let { TelemetryMetric.measured(it.toInt()) } ?: TelemetryMetric.unavailable("not accessible"),
+            cpuCores = cpu["cores"]?.toIntOrNull()?.let { TelemetryMetric.measured(it) } ?: TelemetryMetric.unavailable("not accessible"),
             cpuArchitecture = cpu["architecture"]?.let { TelemetryMetric.measured(it) } ?: TelemetryMetric.unavailable("not accessible"),
-            cpuMaxFrequencyMHz = cpu["maxFreqMHz"]?.let { TelemetryMetric.measured(it.toLong()) } ?: TelemetryMetric.unavailable("not accessible"),
+            cpuMaxFrequencyMHz = cpu["maxFreqMHz"]?.toLongOrNull()?.let { TelemetryMetric.measured(it) } ?: TelemetryMetric.unavailable("not accessible"),
             cpuUsagePercent = TelemetryMetric.unavailable("monitoring not started"),
             gpuModel = gpu["model"]?.takeIf { it.isNotEmpty() }?.let { TelemetryMetric.systemReported(it) } ?: TelemetryMetric.unavailable("GPU renderer API requires EGL surface"),
             gpuVendor = gpu["vendor"]?.takeIf { it.isNotEmpty() }?.let { TelemetryMetric.systemReported(it) } ?: TelemetryMetric.unavailable("GPU renderer API requires EGL surface"),
             gpuUsagePercent = TelemetryMetric.unavailable("monitoring not started"),
-            gpuMaxFrequencyMHz = gpu["maxFreqMHz"]?.let { TelemetryMetric.measured(it.toLong()) } ?: TelemetryMetric.unavailable("not accessible"),
-            ramTotalBytes = ram["totalBytes"]?.let { TelemetryMetric.measured(it.toLong()) } ?: TelemetryMetric.unavailable("not accessible"),
-            ramAvailableBytes = ram["availableBytes"]?.let { TelemetryMetric.measured(it.toLong()) } ?: TelemetryMetric.unavailable("not accessible"),
+            gpuMaxFrequencyMHz = gpu["maxFreqMHz"]?.toLongOrNull()?.let { TelemetryMetric.measured(it) } ?: TelemetryMetric.unavailable("not accessible"),
+            ramTotalBytes = ram["totalBytes"]?.toLongOrNull()?.let { TelemetryMetric.measured(it) } ?: TelemetryMetric.unavailable("not accessible"),
+            ramAvailableBytes = ram["availableBytes"]?.toLongOrNull()?.let { TelemetryMetric.measured(it) } ?: TelemetryMetric.unavailable("not accessible"),
             ramUsagePercent = TelemetryMetric.unavailable("monitoring not started"),
-            storageTotalBytes = storage["totalBytes"]?.let { TelemetryMetric.measured(it.toLong()) } ?: TelemetryMetric.unavailable("not accessible"),
-            storageFreeBytes = storage["freeBytes"]?.let { TelemetryMetric.measured(it.toLong()) } ?: TelemetryMetric.unavailable("not accessible"),
+            storageTotalBytes = storage["totalBytes"]?.toLongOrNull()?.let { TelemetryMetric.measured(it) } ?: TelemetryMetric.unavailable("not accessible"),
+            storageFreeBytes = storage["freeBytes"]?.toLongOrNull()?.let { TelemetryMetric.measured(it) } ?: TelemetryMetric.unavailable("not accessible"),
             batteryLevelPercent = TelemetryMetric.unavailable("not scanned in this stage"),
-            batteryTemperatureCelsius = thermal["tempCelsius"]?.let { TelemetryMetric.systemReported(it.toFloat()) } ?: TelemetryMetric.unavailable("not accessible"),
+            batteryTemperatureCelsius = thermal["tempCelsius"]?.toFloatOrNull()?.let { TelemetryMetric.systemReported(it) } ?: TelemetryMetric.unavailable("not accessible"),
             batteryCharging = TelemetryMetric.unavailable("not scanned in this stage"),
             thermalState = thermal["state"]?.let {
                 TelemetryMetric.measured(when (it) {
@@ -144,19 +144,19 @@ class DeviceScanner internal constructor(
                     else -> ThermalState.UNAVAILABLE
                 })
             } ?: TelemetryMetric.unavailable("thermal API not accessible"),
-            deviceTemperatureCelsius = thermal["tempCelsius"]?.let { TelemetryMetric.systemReported(it.toFloat()) } ?: TelemetryMetric.unavailable("not accessible"),
-            refreshRateHz = display["refreshRateHz"]?.let { TelemetryMetric.measured(it.toFloat()) } ?: TelemetryMetric.unavailable("not accessible"),
-            screenWidthPx = display["widthPx"]?.let { TelemetryMetric.measured(it.toInt()) } ?: TelemetryMetric.unavailable("not accessible"),
-            screenHeightPx = display["heightPx"]?.let { TelemetryMetric.measured(it.toInt()) } ?: TelemetryMetric.unavailable("not accessible"),
-            screenDensity = display["density"]?.let { TelemetryMetric.measured(it.toFloat()) } ?: TelemetryMetric.unavailable("not accessible"),
-            backgroundProcessLimit = background["limit"]?.let { TelemetryMetric.measured(it.toInt()) } ?: TelemetryMetric.unavailable("not accessible"),
-            isLowRamDevice = background["lowRam"]?.let { TelemetryMetric.measured(it.toBoolean()) } ?: TelemetryMetric.unavailable("not accessible"),
+            deviceTemperatureCelsius = thermal["tempCelsius"]?.toFloatOrNull()?.let { TelemetryMetric.systemReported(it) } ?: TelemetryMetric.unavailable("not accessible"),
+            refreshRateHz = display["refreshRateHz"]?.toFloatOrNull()?.let { TelemetryMetric.measured(it) } ?: TelemetryMetric.unavailable("not accessible"),
+            screenWidthPx = display["widthPx"]?.toIntOrNull()?.let { TelemetryMetric.measured(it) } ?: TelemetryMetric.unavailable("not accessible"),
+            screenHeightPx = display["heightPx"]?.toIntOrNull()?.let { TelemetryMetric.measured(it) } ?: TelemetryMetric.unavailable("not accessible"),
+            screenDensity = display["density"]?.toFloatOrNull()?.let { TelemetryMetric.measured(it) } ?: TelemetryMetric.unavailable("not accessible"),
+            backgroundProcessLimit = background["limit"]?.toIntOrNull()?.let { TelemetryMetric.measured(it) } ?: TelemetryMetric.unavailable("not exposed by public API"),
+            isLowRamDevice = background["lowRam"]?.toBooleanStrictOrNull()?.let { TelemetryMetric.measured(it) } ?: TelemetryMetric.unavailable("not accessible"),
             shizukuAvailable = TelemetryMetric.unavailable("Shizuku not checked"),
             shizukuConnected = TelemetryMetric.unavailable("Shizuku not checked"),
             shizukuIdentity = TelemetryMetric.unavailable("Shizuku not checked"),
-            gameModeSupported = optimization["gameMode"]?.let { TelemetryMetric.measured(it.toBoolean()) } ?: TelemetryMetric.unavailable("not detected"),
-            performanceHintSupported = optimization["perfHint"]?.let { TelemetryMetric.measured(it.toBoolean()) } ?: TelemetryMetric.unavailable("not detected"),
-            refreshRateOverrideSupported = optimization["refreshOverride"]?.let { TelemetryMetric.measured(it.toBoolean()) } ?: TelemetryMetric.unavailable("not detected"),
+            gameModeSupported = optimization["gameMode"]?.toBooleanStrictOrNull()?.let { TelemetryMetric.measured(it) } ?: TelemetryMetric.unavailable("not detected"),
+            performanceHintSupported = optimization["perfHint"]?.toBooleanStrictOrNull()?.let { TelemetryMetric.measured(it) } ?: TelemetryMetric.unavailable("not detected"),
+            refreshRateOverrideSupported = optimization["refreshOverride"]?.toBooleanStrictOrNull()?.let { TelemetryMetric.measured(it) } ?: TelemetryMetric.unavailable("not detected"),
             scannedAtMillis = start,
         )
 
@@ -172,7 +172,7 @@ class DeviceScanner internal constructor(
             val findings = try {
                 block()
             } catch (e: Exception) {
-                mapOf("error" to e.message ?: "unknown error")
+                mapOf("error" to (e.message ?: "unknown error"))
             }
             val result = StageResult(
                 stage = stage,
@@ -231,7 +231,8 @@ class DeviceScanner internal constructor(
     }
 
     private suspend fun ramAnalysis(): Map<String, String> = withContext(Dispatchers.Default) {
-        val memInfo = activityManager.memoryInfo
+        val memInfo = ActivityManager.MemoryInfo()
+        activityManager.getMemoryInfo(memInfo)
         mapOf(
             "totalBytes" to memInfo.totalMem.toString(),
             "availableBytes" to memInfo.availMem.toString(),
@@ -330,50 +331,63 @@ class DeviceScanner internal constructor(
     }
 
     private suspend fun backgroundEnvironment(): Map<String, String> = withContext(Dispatchers.Default) {
-        val limit = activityManager.maxBackgroundProcesses
+        // ActivityManager.maxBackgroundProcesses is a hidden API; the public surface
+        // exposes isLowRamDevice. Report the limit as empty (=> unavailable) instead
+        // of inventing a number.
         val lowRam = activityManager.isLowRamDevice
         mapOf(
-            "limit" to limit.toString(),
+            "limit" to "",
             "lowRam" to lowRam.toString(),
         )
     }
 
     private suspend fun optimizationCapabilities(): Map<String, String> = withContext(Dispatchers.Default) {
-        var gameMode = false
-        var perfHint = false
+        var gameMode: String? = null
+        var perfHint: String? = null
         var refreshOverride = false
 
-        // Game Mode API (API 31+)
+        // Game Mode API (API 31+). GameManager.getGameMode() is the public entry point;
+        // the class/package name differs between releases, so resolve it reflectively.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             try {
-                val gameManager = context.getSystemService(Context.GAME_SERVICE) as android.app.game.GameManager
-                gameMode = gameManager.isGameModeEnabled
+                val gameManager = context.getSystemService(Context.GAME_SERVICE)
+                if (gameManager != null) {
+                    val mode = gameManager.javaClass
+                        .getMethod("getGameMode")
+                        .invoke(gameManager) as? Int
+                    gameMode = ((mode ?: 0) != 0).toString()
+                }
             } catch (_: Exception) {
-                // Game Mode not available
+                // Game Mode not available on this build
             }
         }
 
-        // Performance Hint API (API 34+)
+        // Performance Hint API (API 34+). isSupported(int,int) is a system API;
+        // resolve reflectively and stay honest when it is not present.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             try {
-                val hintManager = context.getSystemService(Context.PERFORMANCE_HINT_SERVICE) as android.os.PerformanceHintManager
-                perfHint = hintManager.isSupported(android.os.Process.myPid(), 0)
+                val hintManager = context.getSystemService(Context.PERFORMANCE_HINT_SERVICE)
+                if (hintManager != null) {
+                    val supported = hintManager.javaClass
+                        .getMethod("isSupported", Integer.TYPE, Integer.TYPE)
+                        .invoke(hintManager, android.os.Process.myPid(), 0) as? Boolean
+                    perfHint = supported?.toString()
+                }
             } catch (_: Exception) {
-                // not supported
+                // not supported / not accessible
             }
         }
 
-        // Refresh rate override — best-effort
+        // Refresh-rate override: supported when the display exposes more than one mode.
         try {
-            val modes = windowManager.defaultDisplay.mode
-            refreshOverride = modes != null
+            refreshOverride = windowManager.defaultDisplay.supportedModes.size > 1
         } catch (_: Exception) {
             // ignore
         }
 
         mapOf(
-            "gameMode" to gameMode.toString(),
-            "perfHint" to perfHint.toString(),
+            "gameMode" to (gameMode ?: ""),
+            "perfHint" to (perfHint ?: ""),
             "refreshOverride" to refreshOverride.toString(),
         )
     }

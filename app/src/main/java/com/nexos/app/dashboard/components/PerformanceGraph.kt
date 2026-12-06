@@ -2,25 +2,28 @@ package com.nexos.app.dashboard.components
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.DrawScope
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawIntoCanvas
-import androidx.compose.ui.graphics.linearGradient
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.nexos.app.dashboard.model.GraphPoint
 import com.nexos.app.dashboard.model.GraphSeries
 import com.nexos.app.design.NexosColors
 import com.nexos.app.design.NexosTypography
@@ -39,157 +42,136 @@ fun PerformanceGraph(
     showLabels: Boolean = true,
     showGrid: Boolean = true,
 ) {
-    val maxValue = series.points.map { it.value }.filterNotNull().maxOrNull() ?: 1f
-    val minValue = series.points.map { it.value }.filterNotNull().minOrNull() ?: 0f
-    val range = if (maxValue - minValue > 0) maxValue - minValue else 1f
+    val values = series.points.mapNotNull { it.value }
+    val maxValue = values.maxOrNull() ?: 1f
+    val minValue = values.minOrNull() ?: 0f
+    val range = if (maxValue - minValue > 0f) maxValue - minValue else 1f
+    val lineColor = Color(series.color.toInt())
 
-    Canvas(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(heightDp)
-            .background(
-                color = NexosColors.SurfaceVariant,
-                shape = RoundedCornerShape(12.dp),
-            )
-            .border(
-                width = 1.dp,
-                color = NexosColors.GlassStroke,
-                shape = RoundedCornerShape(12.dp),
-            ),
-    ) {
-        val width = size.width
-        val height = size.height
-        val padding = 32f
-        val graphWidth = width - padding * 2
-        val graphHeight = height - padding * 2
-
-        // Draw grid lines
-        if (showGrid) {
-            val gridColor = Color(0x1AFFFFFF)
-            drawLine(
-                start = offset(padding, padding),
-                end = offset(width - padding, padding),
-                color = gridColor,
-                strokeWidth = 1f,
-            )
-            drawLine(
-                start = offset(padding, height - padding),
-                end = offset(width - padding, height - padding),
-                color = gridColor,
-                strokeWidth = 1f,
-            )
-            drawLine(
-                start = offset(padding, padding),
-                end = offset(padding, height - padding),
-                color = gridColor,
-                strokeWidth = 1f,
-            )
-            drawLine(
-                start = offset(width - padding, padding),
-                end = offset(width - padding, height - padding),
-                color = gridColor,
-                strokeWidth = 1f,
-            )
-        }
-
-        // Draw the line graph
-        val points = series.points
-        if (points.isNotEmpty()) {
-            val path = androidx.compose.ui.graphics.Path()
-            var first = true
-
-            for (i in points.indices) {
-                val point = points[i]
-                val x = padding + (i.coerceAtLeast(0).coerceAtMost(points.lastIndex) / points.lastIndex.coerceAtLeast(1).toFloat()) * graphWidth
-                val y = if (point.value == null) {
-                    // Gap in data — break the line
-                    if (!first) {
-                        // Close current segment, start new one
-                    }
-                    Float.NaN
-                } else {
-                    height - padding - ((point.value - minValue) / range) * graphHeight
-                }
-
-                if (point.value == null) {
-                    first = true
-                } else {
-                    if (first) {
-                        path.moveTo(x, y)
-                        first = false
-                    } else {
-                        path.lineTo(x, y)
-                    }
-                }
-            }
-
-            // Draw gradient fill under the line
-            val fillPaint = androidx.compose.ui.graphics.Paint()
-            fillPaint.shader = linearGradient(
-                start = offset(0f, padding),
-                end = offset(0f, height - padding),
-                colors = listOf(
-                    Color(series.color).copy(alpha = 0.25f),
-                    Color(series.color).copy(alpha = 0.02f),
-                ),
-            )
-            drawIntoCanvas {
-                // We need to draw the path with fill. For simplicity, draw the stroke only here.
-            }
-
-            // Draw the line stroke
-            drawPath(
-                path = path,
-                color = Color(series.color),
-                strokeWidth = 2.5f,
-                cap = StrokeCap.Round,
-                style = androidx.compose.ui.graphics.DrawStyle.Stroke,
-                antiAlias = true,
-            )
-
-            // Draw data points
-            for (i in points.indices) {
-                val point = points[i]
-                if (point.value == null) continue
-                val x = padding + (i / points.lastIndex.coerceAtLeast(1).toFloat()) * graphWidth
-                val y = height - padding - ((point.value - minValue) / range) * graphHeight
-                drawCircle(
-                    color = Color(series.color),
-                    radius = 3f,
-                    center = offset(x, y),
+    Column(modifier = modifier.fillMaxWidth()) {
+        if (showLabels) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 4.dp, vertical = 2.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    text = series.name,
+                    style = NexosTypography.LabelSmall,
+                    color = NexosColors.TextDim,
+                )
+                Text(
+                    text = "${values.lastOrNull()?.let { String.format("%.1f", it) } ?: "--"} ${series.unit}",
+                    style = NexosTypography.LabelSmall,
+                    color = lineColor,
                 )
             }
         }
 
-        // Draw value labels
-        if (showLabels) {
-            val labelPaint = androidx.compose.ui.graphics.Paint()
-            labelPaint.textSize = 10f
-            labelPaint.color = NexosColors.TextSoft
+        Canvas(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(heightDp)
+                .background(
+                    color = NexosColors.SurfaceVariant,
+                    shape = RoundedCornerShape(12.dp),
+                ),
+        ) {
+            val width = size.width
+            val height = size.height
+            val pad = 16f
+            val graphWidth = (width - pad * 2).coerceAtLeast(1f)
+            val graphHeight = (height - pad * 2).coerceAtLeast(1f)
 
-            // Max value label
-            drawText(
-                text = String.format("%.1f", maxValue),
-                topLeft = offset(padding - 20, padding - 8),
-                paint = labelPaint,
+            // Draw grid lines
+            if (showGrid) {
+                val gridColor = Color(0x1AFFFFFF)
+                val strokePx = 1f
+                // horizontal center line
+                drawLine(
+                    color = gridColor,
+                    start = Offset(pad, height / 2f),
+                    end = Offset(width - pad, height / 2f),
+                    strokeWidth = strokePx,
+                )
+                // top border line
+                drawLine(
+                    color = gridColor,
+                    start = Offset(pad, pad),
+                    end = Offset(width - pad, pad),
+                    strokeWidth = strokePx,
+                )
+                // bottom border line
+                drawLine(
+                    color = gridColor,
+                    start = Offset(pad, height - pad),
+                    end = Offset(width - pad, height - pad),
+                    strokeWidth = strokePx,
+                )
+            }
+
+            val points = series.points
+            if (points.isEmpty() || points.size < 2) return@Canvas
+
+            // Build path, breaking on null values
+            val path = Path()
+            var started = false
+            val denom = (points.size - 1).coerceAtLeast(1)
+
+            points.forEachIndexed { i, point ->
+                val value = point.value
+                if (value == null) {
+                    started = false
+                    return@forEachIndexed
+                }
+                val x = pad + (i.toFloat() / denom) * graphWidth
+                val y = height - pad - ((value - minValue) / range) * graphHeight
+                if (!started) {
+                    path.moveTo(x, y)
+                    started = true
+                } else {
+                    path.lineTo(x, y)
+                }
+            }
+
+            // Fill under the line with a subtle gradient
+            val fillPath = Path().apply {
+                addPath(path)
+                lineTo(width - pad, height - pad)
+                lineTo(pad, height - pad)
+                close()
+            }
+            drawPath(
+                path = fillPath,
+                brush = Brush.verticalGradient(
+                    colors = listOf(
+                        lineColor.copy(alpha = 0.25f),
+                        lineColor.copy(alpha = 0.02f),
+                    ),
+                    startY = pad,
+                    endY = height - pad,
+                ),
             )
 
-            // Min value label
-            drawText(
-                text = String.format("%.1f", minValue),
-                topLeft = offset(padding - 20, height - padding - 8),
-                paint = labelPaint,
+            // Draw the line itself
+            drawPath(
+                path = path,
+                color = lineColor,
+                style = Stroke(width = 2.5f, cap = StrokeCap.Round),
             )
 
-            // Series name label
-            val namePaint = androidx.compose.ui.graphics.Paint()
-            namePaint.textSize = 12f
-            namePaint.color = Color(series.color)
-            drawText(
-                text = "${series.name} (${series.unit})",
-                topLeft = offset(width - padding - 100, padding - 8),
-                paint = namePaint,
-            )
+            // Draw data points
+            points.forEachIndexed { i, point ->
+                val value = point.value ?: return@forEachIndexed
+                val x = pad + (i.toFloat() / denom) * graphWidth
+                val y = height - pad - ((value - minValue) / range) * graphHeight
+                drawCircle(
+                    color = lineColor,
+                    radius = 3f,
+                    center = Offset(x, y),
+                )
+            }
         }
     }
 }
@@ -203,51 +185,46 @@ fun MiniGraph(
     modifier: Modifier = Modifier,
     heightDp: Dp = 60.dp,
 ) {
-    val maxValue = series.points.map { it.value }.filterNotNull().maxOrNull() ?: 1f
-    val minValue = series.points.map { it.value }.filterNotNull().minOrNull() ?: 0f
-    val range = if (maxValue - minValue > 0) maxValue - minValue else 1f
+    val values = series.points.mapNotNull { it.value }
+    val maxValue = values.maxOrNull() ?: 1f
+    val minValue = values.minOrNull() ?: 0f
+    val range = if (maxValue - minValue > 0f) maxValue - minValue else 1f
+    val lineColor = Color(series.color.toInt())
 
     Canvas(
         modifier = modifier
             .fillMaxWidth()
-            .height(heightDp)
+            .height(heightDp),
     ) {
         val width = size.width
         val height = size.height
         val points = series.points
-        if (points.isNotEmpty() && points.size > 1) {
-            val path = androidx.compose.ui.graphics.Path()
-            var first = true
+        if (points.size < 2) return@Canvas
 
-            for (i in points.indices) {
-                val point = points[i]
-                val x = (i / points.lastIndex.coerceAtLeast(1).toFloat()) * width
-                val y = if (point.value == null) {
-                    Float.NaN
-                } else {
-                    height - ((point.value - minValue) / range) * height
-                }
+        val path = Path()
+        var started = false
+        val denom = (points.size - 1).coerceAtLeast(1)
 
-                if (point.value == null) {
-                    first = true
-                } else {
-                    if (first) {
-                        path.moveTo(x, y)
-                        first = false
-                    } else {
-                        path.lineTo(x, y)
-                    }
-                }
+        points.forEachIndexed { i, point ->
+            val value = point.value
+            if (value == null) {
+                started = false
+                return@forEachIndexed
             }
-
-            drawPath(
-                path = path,
-                color = Color(series.color),
-                strokeWidth = 2f,
-                cap = StrokeCap.Round,
-                style = androidx.compose.ui.graphics.DrawStyle.Stroke,
-                antiAlias = true,
-            )
+            val x = (i.toFloat() / denom) * width
+            val y = height - ((value - minValue) / range) * height
+            if (!started) {
+                path.moveTo(x, y)
+                started = true
+            } else {
+                path.lineTo(x, y)
+            }
         }
+
+        drawPath(
+            path = path,
+            color = lineColor,
+            style = Stroke(width = 2f, cap = StrokeCap.Round),
+        )
     }
 }

@@ -1,5 +1,6 @@
 package com.nexos.app.design.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -9,6 +10,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nexos.app.design.NexosColors
 
@@ -24,6 +26,7 @@ fun GlassSurface(
     cornerDp: Dp = 16.dp,
     content: @Composable () -> Unit,
 ) {
+    val shape = RoundedCornerShape(cornerDp)
     Box(
         modifier = modifier
             .background(
@@ -43,7 +46,9 @@ fun GlassSurface(
                         ),
                     ),
                 ),
-                shape = RoundedCornerShape(cornerDp),
+                shape = shape,
+            )
+            .border(
                 border = BorderStroke(
                     width = 1.dp,
                     brush = Brush.verticalGradient(
@@ -52,8 +57,8 @@ fun GlassSurface(
                             NexosColors.Secondary.copy(alpha = strokeAlpha * 0.6f),
                         ),
                     ),
-                    shape = RoundedCornerShape(cornerDp),
                 ),
+                shape = shape,
             ),
         contentAlignment = Alignment.Center,
     ) {

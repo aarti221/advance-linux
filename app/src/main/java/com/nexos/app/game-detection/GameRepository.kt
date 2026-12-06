@@ -32,8 +32,6 @@ class GameRepository private constructor(
     private val gameDao: GameDao,
 ) {
 
-    private val logger = Log
-
     /**
      * Scan installed apps and upsert likely games into the library.
      * Returns the count of games detected/updated.
@@ -119,22 +117,16 @@ class GameRepository private constructor(
         packageName: String,
         activityInfo: android.content.pm.ActivityInfo,
     ): Boolean {
-        // Check intent filters for CATEGORY_GAME
-        try {
-            val filters = pm.queryIntentActivities(
-                Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_GAME),
-                PackageManager.GET_META_DATA
-            )
-            if (filters.any { it.activityInfo?.packageName == packageName }) {
-                return true
-            }
-        } catch (e: Exception) {
-            logger.w("NexosGameRepo", "Failed to query CATEGORY_GAME", e)
-        }
-
-        // Check meta-data flag
+        // Public API: ApplicationInfo.category (API 26+) — the app's declared category.
         try {
             val appInfo = pm.getApplicationInfo(packageName, PackageManager.GET_META_DATA)
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O &&
+                appInfo.category == android.content.pm.ApplicationInfo.CATEGORY_GAME
+            ) {
+                return true
+            }
+
+            // Check meta-data flag
             val metaData = appInfo.metaData
             if (metaData != null) {
                 if (metaData.getBoolean("nexos.game", false)) return true
@@ -142,6 +134,7 @@ class GameRepository private constructor(
             }
         } catch (e: Exception) {
             // Package may not have metadata; ignore
+            Log.w("NexosGameRepo", "Failed to inspect package $packageName", e)
         }
 
         return false

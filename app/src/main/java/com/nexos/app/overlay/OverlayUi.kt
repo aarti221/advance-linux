@@ -1,19 +1,26 @@
 package com.nexos.app.overlay
 
 import android.content.Context
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
+import CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Gamepad
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -21,23 +28,18 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.nexos.app.util.viewModelFactory
 import com.nexos.app.core.model.PerformanceMode
-import com.nexos.app.monitoring.model.DataProvenance
+import com.nexos.app.deviceintelligence.model.DataProvenance
 import com.nexos.app.monitoring.model.MonitoringSnapshot
 import com.nexos.app.design.NexosColors
 import com.nexos.app.design.NexosTypography
 import com.nexos.app.design.components.GlassSurface
-import androidx.compose.material.icons.filled.*
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.size
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.unit.sp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -47,7 +49,7 @@ fun OverlayUi(
 ) {
     val context: Context = LocalContext.current
     val viewModel: OverlayViewModel = viewModel(
-        factory = viewModelFactory { OverlayViewModel.create(context) }
+        factory = com.nexos.app.util.viewModelFactory<OverlayViewModel> { OverlayViewModel.create(context) }
     )
 
     val isExpanded by viewModel.isExpanded.collectAsState()
@@ -59,7 +61,6 @@ fun OverlayUi(
     val currentMode by viewModel.currentMode.collectAsState()
     val isMonitoring by viewModel.isMonitoring.collectAsState()
 
-    // Start monitoring when overlay is created
     LaunchedEffect(Unit) {
         viewModel.startMonitoring()
     }
@@ -76,13 +77,11 @@ fun OverlayUi(
                 }
             },
     ) {
-        // Floating handle (collapsed state) - always visible
         NexusHandle(
             onToggle = { viewModel.toggleExpanded() },
             isMonitoring = isMonitoring,
         )
 
-        // Expanded panel
         if (isExpanded) {
             OverlayPanel(
                 snapshot = snapshot,
@@ -96,9 +95,6 @@ fun OverlayUi(
     }
 }
 
-/**
- * NexusHandle — small floating handle for the collapsed overlay.
- */
 @Composable
 private fun NexusHandle(
     onToggle: () -> Unit,
@@ -113,7 +109,7 @@ private fun NexusHandle(
         strokeAlpha = 0.5f,
     ) {
         Column(
-            modifier = androidx.compose.foundation.layout.fillMaxSize(),
+            modifier = Modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
@@ -121,14 +117,14 @@ private fun NexusHandle(
                 imageVector = Icons.Default.Gamepad,
                 contentDescription = "Nexos overlay",
                 tint = NexosColors.Primary,
-                modifier = androidx.compose.foundation.layout.size(24.dp),
+                modifier = Modifier.size(24.dp),
             )
             if (isMonitoring) {
                 Box(
-                    modifier = androidx.compose.foundation.layout.size(6.dp)
+                    modifier = Modifier.size(6.dp)
                         .background(
                             color = NexosColors.Success,
-                            shape = androidx.compose.foundation.shape.CircleShape
+                            shape = CircleShape
                         ),
                 )
             }
@@ -136,9 +132,6 @@ private fun NexusHandle(
     }
 }
 
-/**
- * OverlayPanel — expanded overlay with metrics and quick controls.
- */
 @Composable
 private fun OverlayPanel(
     snapshot: MonitoringSnapshot?,
@@ -158,10 +151,9 @@ private fun OverlayPanel(
         strokeAlpha = 0.4f,
     ) {
         Column(
-            modifier = androidx.compose.foundation.layout.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            // Header
             androidx.compose.foundation.layout.Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -176,24 +168,21 @@ private fun OverlayPanel(
                     imageVector = Icons.Default.Close,
                     contentDescription = "Close",
                     tint = NexosColors.TextSoft,
-                    modifier = Modifier.clickable(onClose),
-                    size = 20.dp,
+                    modifier = Modifier.size(20.dp).clickable(onClose),
                 )
             }
 
-            // Metrics grid
             MetricRow(label = "CPU", value = cpuValue(snapshot), provenance = cpuProvenance(snapshot))
             MetricRow(label = "GPU", value = gpuValue(snapshot), provenance = gpuProvenance(snapshot))
             MetricRow(label = "RAM", value = ramValue(snapshot), provenance = ramProvenance(snapshot))
             MetricRow(label = "Temp", value = tempValue(snapshot), provenance = tempProvenance(snapshot))
             MetricRow(label = "Battery", value = batteryValue(snapshot), provenance = batteryProvenance(snapshot))
 
-            androidx.compose.foundation.layout.Divider(
+            HorizontalDivider(
                 color = NexosColors.GlassStrokeSoft,
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            // Quick controls
             Text(
                 text = "Quick Controls",
                 style = NexosTypography.LabelSmall,
@@ -221,13 +210,11 @@ private fun OverlayPanel(
                 )
             }
 
-            // Mode switcher
             PerformanceModeRow(
                 currentMode = currentMode,
                 onModeChange = onModeChange,
             )
 
-            // Settings link
             androidx.compose.foundation.layout.Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -242,9 +229,6 @@ private fun OverlayPanel(
     }
 }
 
-/**
- * MetricRow — a single overlay metric row.
- */
 @Composable
 private fun MetricRow(
     label: String,
@@ -274,9 +258,6 @@ private fun MetricRow(
     }
 }
 
-/**
- * PerformanceModeRow — mode selector in overlay.
- */
 @Composable
 private fun PerformanceModeRow(
     currentMode: PerformanceMode,
@@ -305,9 +286,6 @@ private fun PerformanceModeRow(
     }
 }
 
-/**
- * QuickControlButton — small round button for overlay controls.
- */
 @Composable
 private fun QuickControlButton(
     label: String,
@@ -330,9 +308,6 @@ private fun QuickControlButton(
     }
 }
 
-/**
- * Helper functions to extract values from snapshot.
- */
 private fun cpuValue(snapshot: MonitoringSnapshot?): String {
     return snapshot?.cpuUsagePercent?.value?.let { "${it.toInt()}%" } ?: "--"
 }

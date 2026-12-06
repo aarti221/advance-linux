@@ -60,31 +60,22 @@ fun UpdatesScreen(
     val packageName = context.packageName
     val currentVersionNameStr = currentVersionName
 
-    val updateIntent = Intent(Intent.ACTION_VIEW).apply {
-        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    }
-
-    val updateIntent = Intent(Intent.ACTION_VIEW).apply {
-        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    }
-
-    val packageName2 = context.packageName
-
     Scaffold(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text(text = "Updates", style = com.nexos.app.design.NexosTypography.headlineMedium) },
+                title = { Text(text = "Updates", style = NexosTypography.HeadlineMedium) },
                 navigationIcon = {
-                    Icon(
-                        imageVector = androidx.compose.material.icons.filled.ArrowBack,
-                        contentDescription = "Back",
-                        tint = Color.White,
-                    )
+                    IconButton(onClick = onNavigateBack) {
+                        Icon(
+                            imageVector = androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back",
+                            tint = Color.White,
+                        )
+                    }
                 },
-                onNavigationClick = onNavigateBack,
                 colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
-                    containerColor = com.nexos.app.design.NexosColors.Surface,
+                    containerColor = NexosColors.Surface,
                 ),
             )
         },

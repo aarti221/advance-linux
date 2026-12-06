@@ -84,7 +84,6 @@ class UpdateChecker private constructor(
                 connection?.disconnect()
             }
         }
-    }
 
     private fun parseManifest(json: String): UpdateManifest? {
         return try {
@@ -118,5 +117,14 @@ class UpdateChecker private constructor(
         val pattern = "\"$key\"\\s*:\\s*\"([^\"]*)\"".toRegex()
         val match = pattern.find(json)
         return match?.groupValues?.get(1)
+    }
+
+    companion object {
+        @Volatile private var instance: UpdateChecker? = null
+
+        fun get(context: Context, updateBaseUrl: String, channel: String = "stable"): UpdateChecker =
+            instance ?: synchronized(this) {
+                instance ?: UpdateChecker(updateBaseUrl, channel).also { instance = it }
+            }
     }
 }

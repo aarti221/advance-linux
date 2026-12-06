@@ -1,12 +1,10 @@
 package com.nexos.app.design
 
-import androidx.compose.foundation.isSystemInLargeFont
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.platform.LocalFontFamily
 
 /**
  * NEXOS Typography — clean, technical, premium.

@@ -14,7 +14,7 @@ enum class DataProvenance {
 /**
  * A single telemetry metric with its provenance and availability.
  */
-data class TelemetryMetric<T>(
+data class TelemetryMetric<out T>(
     val value: T?,
     val provenance: DataProvenance,
     val available: Boolean = true,
@@ -24,7 +24,13 @@ data class TelemetryMetric<T>(
         fun <T> measured(value: T) = TelemetryMetric(value, DataProvenance.MEASURED, true)
         fun <T> systemReported(value: T) = TelemetryMetric(value, DataProvenance.SYSTEM_REPORTED, true)
         fun <T> estimated(value: T) = TelemetryMetric(value, DataProvenance.ESTIMATED, true)
-        fun <T> unavailable(reason: String) = TelemetryMetric<T>(null, DataProvenance.UNAVAILABLE, false, reason)
+
+        /**
+         * No value exists, so this is typed as TelemetryMetric<Nothing>, which is a
+         * subtype of every TelemetryMetric<T> because the class is covariant.
+         */
+        fun unavailable(reason: String): TelemetryMetric<Nothing> =
+            TelemetryMetric(null, DataProvenance.UNAVAILABLE, false, reason)
     }
 }
 
