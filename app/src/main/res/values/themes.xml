@@ -2,7 +2,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Base Nexos theme -->
-    <style name="Theme.Nexos" parent="android:Theme.Material3.DayNight.NoActionBar">
+    <style name="Theme.Nexos" parent="android:Theme.DeviceDefault.NoActionBar">
         <item name="android:windowBackground">@color/nexos_background</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
