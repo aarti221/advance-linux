@@ -4,7 +4,6 @@ buildscript {
     val kotlin: String by extra
     val agp: String by extra
 
-    // Initialize extra properties from gradle.properties or defaults
     extra["composeBom"] = "2024.09.00"
     extra["composeCompiler"] = "1.5.15"
     extra["kotlin"] = "1.9.25"
@@ -21,26 +20,4 @@ plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.kotlin.android) apply false
     alias(libs.plugins.kotlin.serialization) apply false
-}
-
-allprojects {
-    configurations {
-        all {
-            resolutionStrategy.eachDependency {
-                details ->
-                    if (details.requested.group == "androidx.compose.compiler") {
-                        details.useTarget(
-                            details.requested.group,
-                            details.requested.name,
-                            extra["composeCompiler"] as String,
-                            "Force Compose compiler version"
-                        )
-                    }
-            }
-        }
-    }
-}
-
-tasks.register("clean", Delete) {
-    delete(rootProject.buildDir)
 }
