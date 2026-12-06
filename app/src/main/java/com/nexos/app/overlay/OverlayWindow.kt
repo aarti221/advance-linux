@@ -39,12 +39,3 @@ class OverlayWindow private constructor(context: Context) : FrameLayout(context)
         }
     }
 }
-
-/**
- * OverlayViewFactory — creates an OverlayWindow for use in AndroidView.
- */
-class OverlayViewFactory(private val context: Context) : android.view.ViewFactory {
-    override fun createView(): View {
-        return OverlayWindow.create(context)
-    }
-}

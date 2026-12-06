@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nexos.app.core.model.PerformanceMode
 import com.nexos.app.monitoring.model.DataProvenance
@@ -33,6 +34,7 @@ import com.nexos.app.design.NexosColors
 import com.nexos.app.design.NexosTypography
 import com.nexos.app.design.components.GlassSurface
 import com.nexos.app.overlay.OverlaySize
+import com.nexos.app.overlay.OverlayViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -42,7 +44,7 @@ fun OverlayUi(
 ) {
     val context: Context = LocalContext.current
     val viewModel: OverlayViewModel = viewModel(
-        factory = { OverlayViewModel.create(context) }
+        factory = com.nexos.app.util.viewModelFactory<OverlayViewModel> { OverlayViewModel.create(context) }
     )
 
     val isExpanded by viewModel.isExpanded.collectAsState()
