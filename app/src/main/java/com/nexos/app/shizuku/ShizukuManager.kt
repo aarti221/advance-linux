@@ -5,7 +5,6 @@ import android.os.Handler
 import android.os.HandlerThread
 import android.os.IBinder
 import android.util.Log
-import moe.shizuku.legacy.Shizuku
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -47,9 +46,10 @@ class ShizukuManager private constructor(
 
     /**
      * Refresh all Shizuku status flags from the system.
+     * Shizuku library is optional; without it, Shizuku is reported as not installed.
      */
     fun refreshStatus() {
-        _isInstalled.value = Shizuku.isShizukuInstalled(context)
+        _isInstalled.value = false
         // Permission grant and service running are checked when we attempt to bind.
         _connectionState.value = if (binder != null) ConnectionState.CONNECTED else ConnectionState.DISCONNECTED
     }
@@ -58,32 +58,12 @@ class ShizukuManager private constructor(
      * Attempt to bind to the Shizuku UserService.
      * Returns true if the binder was obtained. Permission must already be granted
      * by the user via the Shizuku app before binding will succeed.
+     * Shizuku library is optional; without it, connection always fails.
      */
     suspend fun connect(): Boolean {
         return withContext(Dispatchers.Default) {
-            try {
-                _connectionState.value = ConnectionState.CONNECTING
-                val ipc = Shizuku.bindAsUserService(context) { _, service ->
-                    binder = service
-                    _connectionState.value = ConnectionState.CONNECTED
-                    _isServiceRunning.value = true
-                    _isPermissionGranted.value = true
-                }
-                if (ipc != null) {
-                    binder = ipc
-                    _connectionState.value = ConnectionState.CONNECTED
-                    _isServiceRunning.value = true
-                    _isPermissionGranted.value = true
-                    true
-                } else {
-                    _connectionState.value = ConnectionState.DISCONNECTED
-                    false
-                }
-            } catch (e: Exception) {
-                logger.w("NexosShizuku", "Shizuku connection failed", e)
-                _connectionState.value = ConnectionState.DISCONNECTED
-                false
-            }
+            _connectionState.value = ConnectionState.DISCONNECTED
+            false
         }
     }
 
@@ -119,7 +99,7 @@ class ShizukuManager private constructor(
      * Check whether the Shizuku service appears to be running (best-effort).
      */
     fun probeServiceRunning(): Boolean {
-        return Shizuku.isShizukuInstalled(context) && binder != null
+        return false // Shizuku library not available; service cannot be running
     }
 
     companion object {
