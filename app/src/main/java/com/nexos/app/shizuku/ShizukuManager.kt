@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.IBinder
+import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -120,4 +121,3 @@ class ShizukuManager private constructor(
 enum class ConnectionState {
     DISCONNECTED, CONNECTING, CONNECTED, PERMISSION_REQUIRED
 }
-
