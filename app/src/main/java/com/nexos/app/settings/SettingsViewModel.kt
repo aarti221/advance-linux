@@ -23,113 +23,124 @@ class SettingsViewModel private constructor(
     private val flows = SettingsFlows(store)
 
     // ── Exposed flows ──
-    val theme: StateFlow<String> = MutableStateFlow("")
-    val hapticsEnabled: StateFlow<Boolean> = MutableStateFlow(true)
-    val reducedMotion: StateFlow<Boolean> = MutableStateFlow(false)
-    val defaultProfile: StateFlow<String> = MutableStateFlow("Standard")
-    val autoOptimize: StateFlow<Boolean> = MutableStateFlow(false)
-    val enhancedMode: StateFlow<Boolean> = MutableStateFlow(false)
-    val overlayEnabled: StateFlow<Boolean> = MutableStateFlow(false)
-    val overlayAlpha: StateFlow<Float> = MutableStateFlow(0.9f)
-    val gamingNotifications: StateFlow<Boolean> = MutableStateFlow(true)
-    val thermalAlerts: StateFlow<Boolean> = MutableStateFlow(true)
-    val autoCheckUpdates: StateFlow<Boolean> = MutableStateFlow(true)
+    private val _theme = MutableStateFlow<String>("")
+    val theme: StateFlow<String> = _theme
+    private val _hapticsEnabled = MutableStateFlow<Boolean>(true)
+    val hapticsEnabled: StateFlow<Boolean> = _hapticsEnabled
+    private val _reducedMotion = MutableStateFlow<Boolean>(false)
+    val reducedMotion: StateFlow<Boolean> = _reducedMotion
+    private val _defaultProfile = MutableStateFlow<String>("Standard")
+    val defaultProfile: StateFlow<String> = _defaultProfile
+    private val _autoOptimize = MutableStateFlow<Boolean>(false)
+    val autoOptimize: StateFlow<Boolean> = _autoOptimize
+    private val _enhancedMode = MutableStateFlow<Boolean>(false)
+    val enhancedMode: StateFlow<Boolean> = _enhancedMode
+    private val _overlayEnabled = MutableStateFlow<Boolean>(false)
+    val overlayEnabled: StateFlow<Boolean> = _overlayEnabled
+    private val _overlayAlpha = MutableStateFlow<Float>(0.9f)
+    val overlayAlpha: StateFlow<Float> = _overlayAlpha
+    private val _gamingNotifications = MutableStateFlow<Boolean>(true)
+    val gamingNotifications: StateFlow<Boolean> = _gamingNotifications
+    private val _thermalAlerts = MutableStateFlow<Boolean>(true)
+    val thermalAlerts: StateFlow<Boolean> = _thermalAlerts
+    private val _autoCheckUpdates = MutableStateFlow<Boolean>(true)
+    val autoCheckUpdates: StateFlow<Boolean> = _autoCheckUpdates
 
     init {
         viewModelScope.launch {
-            flows.theme.collect { theme.value = it }
+            flows.theme.collect { _theme.value = it }
         }
         viewModelScope.launch {
-            flows.hapticsEnabled.collect { hapticsEnabled.value = it }
+            flows.hapticsEnabled.collect { _hapticsEnabled.value = it }
         }
         viewModelScope.launch {
-            flows.reducedMotion.collect { reducedMotion.value = it }
+            flows.reducedMotion.collect { _reducedMotion.value = it }
         }
         viewModelScope.launch {
-            flows.defaultProfile.collect { defaultProfile.value = it }
+            flows.defaultProfile.collect { _defaultProfile.value = it }
         }
         viewModelScope.launch {
-            flows.autoOptimize.collect { autoOptimize.value = it }
+            flows.autoOptimize.collect { _autoOptimize.value = it }
         }
         viewModelScope.launch {
-            flows.enhancedMode.collect { enhancedMode.value = it }
+            flows.enhancedMode.collect { _enhancedMode.value = it }
         }
         viewModelScope.launch {
-            flows.overlayEnabled.collect { overlayEnabled.value = it }
+            flows.overlayEnabled.collect { _overlayEnabled.value = it }
         }
         viewModelScope.launch {
-            flows.overlayAlpha.collect { overlayAlpha.value = it }
+            flows.overlayAlpha.collect { _overlayAlpha.value = it }
         }
         viewModelScope.launch {
-            flows.gamingNotifications.collect { gamingNotifications.value = it }
+            flows.gamingNotifications.collect { _gamingNotifications.value = it }
         }
         viewModelScope.launch {
-            flows.thermalAlerts.collect { thermalAlerts.value = it }
+            flows.thermalAlerts.collect { _thermalAlerts.value = it }
         }
         viewModelScope.launch {
-            flows.autoCheckUpdates.collect { autoCheckUpdates.value = it }
+            flows.autoCheckUpdates.collect { _autoCheckUpdates.value = it }
         }
     }
 
     // ── General ──
     fun setTheme(value: String) {
         viewModelScope.launch { store.setTheme(value) }
-        theme.value = value
+        _theme.value = value
     }
 
     fun setHapticsEnabled(value: Boolean) {
         viewModelScope.launch { store.setHapticsEnabled(value) }
-        hapticsEnabled.value = value
+        _hapticsEnabled.value = value
     }
 
     fun setReducedMotion(value: Boolean) {
         viewModelScope.launch { store.setReducedMotion(value) }
-        reducedMotion.value = value
+        _reducedMotion.value = value
     }
 
     // ── Performance ──
     fun setDefaultProfile(value: String) {
         viewModelScope.launch { store.setDefaultProfile(value) }
-        defaultProfile.value = value
+        _defaultProfile.value = value
     }
 
     fun setAutoOptimize(value: Boolean) {
         viewModelScope.launch { store.setAutoOptimize(value) }
-        autoOptimize.value = value
+        _autoOptimize.value = value
     }
 
     // ── Shizuku ──
     fun setEnhancedMode(value: Boolean) {
         viewModelScope.launch { store.setEnhancedMode(value) }
-        enhancedMode.value = value
+        _enhancedMode.value = value
     }
 
     // ── Overlay ──
     fun setOverlayEnabled(value: Boolean) {
         viewModelScope.launch { store.setOverlayEnabled(value) }
-        overlayEnabled.value = value
+        _overlayEnabled.value = value
     }
 
     fun setOverlayAlpha(value: Float) {
         viewModelScope.launch { store.setOverlayAlpha(value) }
-        overlayAlpha.value = value
+        _overlayAlpha.value = value
     }
 
     // ── Notifications ──
     fun setGamingNotifications(value: Boolean) {
         viewModelScope.launch { store.setGamingNotifications(value) }
-        gamingNotifications.value = value
+        _gamingNotifications.value = value
     }
 
     fun setThermalAlerts(value: Boolean) {
         viewModelScope.launch { store.setThermalAlerts(value) }
-        thermalAlerts.value = value
+        _thermalAlerts.value = value
     }
 
     // ── Updates ──
     fun setAutoCheckUpdates(value: Boolean) {
         viewModelScope.launch { store.setAutoCheckUpdates(value) }
-        autoCheckUpdates.value = value
+        _autoCheckUpdates.value = value
     }
 
     companion object {

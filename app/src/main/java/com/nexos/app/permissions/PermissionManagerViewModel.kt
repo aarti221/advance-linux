@@ -56,7 +56,7 @@ class PermissionManagerViewModel private constructor(
     // Nexos permission declarations
     private val allPermissions = listOf(
         PermissionItem(
-            name = android.Manifest.permission.OVERLAY,
+            name = android.Manifest.permission.SYSTEM_ALERT_WINDOW,
             displayName = "Display over other apps",
             purpose = "Shows the floating gaming overlay during gameplay.",
             feature = "Floating Overlay",
@@ -150,13 +150,13 @@ class PermissionManagerViewModel private constructor(
     }
 
     private fun isSpecialPermission(permission: String): Boolean {
-        return permission == android.Manifest.permission.OVERLAY ||
+        return permission == android.Manifest.permission.SYSTEM_ALERT_WINDOW ||
             permission == android.Manifest.permission.PACKAGE_USAGE_STATS
     }
 
     private fun isSpecialGranted(permission: String): Boolean {
         return when (permission) {
-            android.Manifest.permission.OVERLAY ->
+            android.Manifest.permission.SYSTEM_ALERT_WINDOW ->
                 Settings.canDrawOverlays(context)
             android.Manifest.permission.PACKAGE_USAGE_STATS -> {
                 try {
@@ -190,7 +190,7 @@ class PermissionManagerViewModel private constructor(
         val perm = getPermission(name) ?: return null
 
         return when {
-            perm.isSpecial && name == android.Manifest.permission.OVERLAY -> {
+            perm.isSpecial && name == android.Manifest.permission.SYSTEM_ALERT_WINDOW -> {
                 Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}"))
             }
             perm.isSpecial && name == android.Manifest.permission.PACKAGE_USAGE_STATS -> {

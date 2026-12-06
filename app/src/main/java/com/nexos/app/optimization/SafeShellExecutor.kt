@@ -20,7 +20,7 @@ import kotlinx.coroutines.withTimeoutOrNull
  */
 object SafeShellExecutor {
 
-    private val logger = Log
+    private const val TAG = "NexosSafeShell"
 
     /**
      * Execute an allowlisted operation through Shizuku, if a binder is provided.
@@ -53,10 +53,11 @@ object SafeShellExecutor {
                 error = result.error,
                 exitCode = result.exitCode,
                 operationId = operationId,
-                command = command.joinToString(" ")
+                command = command
             )
         } catch (e: Exception) {
-            PrivilegedShellResult.failure("Shizuku execution error: ${e.message}", null, operationId, command.joinToString(" "))
+            Log.d(TAG, "Shizuku execution error: ${e.message}")
+            PrivilegedShellResult.failure("Shizuku execution error: ${e.message}", null, operationId, command)
         }
     }
 
@@ -94,10 +95,11 @@ object SafeShellExecutor {
                 error = result.error,
                 exitCode = result.exitCode,
                 operationId = operationId,
-                command = command.joinToString(" ")
+                command = command
             )
         } catch (e: Exception) {
-            PrivilegedShellResult.failure("Direct execution error: ${e.message}", null, operationId, command.joinToString(" "))
+            Log.d(TAG, "Direct execution error: ${e.message}")
+            PrivilegedShellResult.failure("Direct execution error: ${e.message}", null, operationId, command)
         }
     }
 
@@ -107,7 +109,7 @@ object SafeShellExecutor {
     private suspend fun runShizukuCommand(binder: IBinder, command: List<String>): RawResult =
         withContext(Dispatchers.Default) {
             val cmd = command.joinToString(" ")
-            logger.d("NexosSafeShell", "Shizuku command: $cmd")
+            Log.d(TAG, "Shizuku command: $cmd")
 
             // Shizuku's UserService API surface (official Shizuku-API library):
             // ShizukuService.Stub.asInterface(binder) then transact to run as shell.
@@ -122,7 +124,7 @@ object SafeShellExecutor {
     private suspend fun runDirectCommand(command: List<String>): RawResult =
         withContext(Dispatchers.Default) {
             val cmd = command.joinToString(" ")
-            logger.d("NexosSafeShell", "Direct command: $cmd")
+            Log.d(TAG, "Direct command: $cmd")
             val result = withTimeoutOrNull(10000) {
                 try {
                     val process = ProcessBuilder(*command.toTypedArray()).start()
@@ -136,22 +138,4 @@ object SafeShellExecutor {
             }
             return@withContext result ?: throw CancellationException("Direct command timed out")
         }
-
-}
-
-/**
- * Structured result from SafeShellExecutor.
- */
-data class PrivilegedShellResult(
-    val success: Boolean,
-    val output: String?,
-    val error: String?,
-    val exitCode: Int?,
-    val operationId: String = "",
-    val command: String = ""
-) {
-    companion object {
-        fun failure(error: String?, exitCode: Int? = null, operationId: String = "", command: String = "") =
-            PrivilegedShellResult(false, null, error, exitCode, operationId, command.joinToString(" "))
-    }
 }

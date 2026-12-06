@@ -27,8 +27,6 @@ class ShizukuManager private constructor(
     private val scope: CoroutineScope
 ) {
 
-    private val logger = Log
-
     private val _isInstalled = MutableStateFlow(false)
     val isInstalled: StateFlow<Boolean> = _isInstalled.asStateFlow()
 

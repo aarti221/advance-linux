@@ -29,10 +29,10 @@ class ThermalSampler private constructor(private val context: Context) {
                 }
                 MonitoringMetric.systemReported("thermal_state", state)
             } catch (_: Exception) {
-                MonitoringMetric.unavailable("thermal_state", "Thermal status is not accessible")
+                MonitoringMetric.unavailable<String>("thermal_state", "Thermal status is not accessible")
             }
         } else {
-            MonitoringMetric.unavailable("thermal_state", "Thermal status requires Android 10+")
+            MonitoringMetric.unavailable<String>("thermal_state", "Thermal status requires Android 10+")
         }
     }
 
@@ -51,10 +51,10 @@ class ThermalSampler private constructor(private val context: Context) {
                     "°C"
                 )
             } else {
-                MonitoringMetric.unavailable("battery_temperature_celsius", "Battery temperature is not reported")
+                MonitoringMetric.unavailable<Float>("battery_temperature_celsius", "Battery temperature is not reported")
             }
         } catch (_: Exception) {
-            MonitoringMetric.unavailable("battery_temperature_celsius", "Battery temperature is not accessible")
+            MonitoringMetric.unavailable<Float>("battery_temperature_celsius", "Battery temperature is not accessible")
         }
     }
 

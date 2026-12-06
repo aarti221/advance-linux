@@ -47,8 +47,6 @@ class OptimizationEngine private constructor(
     private val scope: CoroutineScope
 ) {
 
-    private val logger = android.util.Log
-
     /**
      * Evaluate which operations are applicable for the given device profile.
      */

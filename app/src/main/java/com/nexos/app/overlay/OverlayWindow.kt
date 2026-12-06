@@ -1,67 +1,50 @@
 package com.nexos.app.overlay
 
 import android.content.Context
+import android.view.View
+import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.LifecycleRegistry
-import androidx.lifecycle.ViewModelStore
-import androidx.lifecycle.ViewModelStoreOwner
-import androidx.lifecycle.ViewTreeLifecycleOwner
-import androidx.lifecycle.ViewTreeViewModelStoreOwner
 
-/** Hosts the Compose overlay and supplies the lifecycle owners required by Compose ViewModels. */
-class OverlayWindow private constructor(context: Context) :
-    FrameLayout(context), LifecycleOwner, ViewModelStoreOwner {
-
-    private val lifecycleRegistry = LifecycleRegistry(this)
-    override val lifecycle: Lifecycle
-        get() = lifecycleRegistry
-
-    override val viewModelStore = ViewModelStore()
+/**
+ * OverlayWindow — hosts the Compose overlay UI inside a FrameLayout
+ * that is added to WindowManager by OverlayService.
+ */
+class OverlayWindow private constructor(context: Context) : FrameLayout(context) {
 
     private val composeView = ComposeView(context).apply {
-        setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
+        // Dispose composition when the view is detached from the window
+        setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT)
     }
 
     init {
-        ViewTreeLifecycleOwner.set(this, this)
-        ViewTreeViewModelStoreOwner.set(this, this)
-        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
+        layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT)
         addView(composeView)
     }
 
+    /**
+     * Set the Compose content to display in the overlay.
+     */
     fun setContent(content: @androidx.compose.runtime.Composable () -> Unit) {
-        composeView.setContent { content() }
-    }
-
-    override fun onAttachedToWindow() {
-        super.onAttachedToWindow()
-        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_START)
-        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
-    }
-
-    override fun onDetachedFromWindow() {
-        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
-        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
-        super.onDetachedFromWindow()
-    }
-
-    fun dispose() {
-        if (lifecycle.currentState != Lifecycle.State.DESTROYED) {
-            if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
-                lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
-                lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
-            }
-            lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY)
-            viewModelStore.clear()
+        composeView.setContent {
+            content()
         }
     }
 
     companion object {
-        fun create(context: Context): OverlayWindow = OverlayWindow(context)
+        fun create(context: Context): OverlayWindow {
+            return OverlayWindow(context)
+        }
+    }
+}
+
+/**
+ * OverlayViewFactory — creates an OverlayWindow for use in AndroidView.
+ */
+class OverlayViewFactory(private val context: Context) : android.view.ViewFactory {
+    override fun createView(): View {
+        return OverlayWindow.create(context)
     }
 }
