@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material.icons.Icons
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -37,7 +36,6 @@ import com.nexos.app.navigation.Route
 import com.nexos.app.updater.UpdateViewModel
 import com.nexos.app.updater.model.UpdateCheckResult
 import com.nexos.app.updater.model.UpdateStatus
-import androidx.compose.material.icons.Icons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -49,7 +47,7 @@ fun UpdatesScreen(
 ) {
     val context: Context = LocalContext.current
     val viewModel: UpdateViewModel = viewModel(
-        factory = viewModelFactory { com.nexos.app.updater.UpdateViewModel.create(context, com.nexos.app.BuildConfig.UPDATE_BASE_URL) }
+        factory = com.nexos.app.util.viewModelFactory<UpdateViewModel> { com.nexos.app.updater.UpdateViewModel.create(context, com.nexos.app.BuildConfig.UPDATE_BASE_URL) }
     )
 
     val status by viewModel.status.collectAsState()
@@ -59,27 +57,32 @@ fun UpdatesScreen(
     val isDownloading by viewModel.isDownloading.collectAsState()
     val downloadProgress by viewModel.downloadProgress.collectAsState()
 
-    // Wire up install intent callback
-    androidx.compose.runtime.LaunchedEffect(Unit) {
-        viewModel.onInstallReady = { intent, manifest ->
-            context.startActivity(intent)
-        }
+    val packageName = context.packageName
+    val currentVersionNameStr = currentVersionName
+
+    val updateIntent = Intent(Intent.ACTION_VIEW).apply {
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
+
+    val updateIntent = Intent(Intent.ACTION_VIEW).apply {
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+
+    val packageName2 = context.packageName
 
     Scaffold(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text(text = "Updates", style = androidx.compose.material3.MaterialTheme.typography.headlineMedium) },
+                title = { Text(text = "Updates", style = com.nexos.app.design.NexosTypography.headlineMedium) },
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(
-                        imageVector = Icons.Default.ArrowBack,
+                    Icon(
+                        imageVector = androidx.compose.material.icons.filled.ArrowBack,
                         contentDescription = "Back",
                         tint = Color.White,
                     )
-                    }
                 },
+                onNavigationClick = onNavigateBack,
                 colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
                     containerColor = com.nexos.app.design.NexosColors.Surface,
                 ),
@@ -92,9 +95,8 @@ fun UpdatesScreen(
                 .padding(paddingValues)
                 .padding(16.dp),
         ) {
-            // Current version
             GlassCard {
-                androidx.compose.foundation.layout.Column(
+                Column(
                     modifier = Modifier.fillMaxWidth().padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
@@ -104,15 +106,14 @@ fun UpdatesScreen(
                         color = com.nexos.app.design.NexosColors.TextDim,
                     )
                     Text(
-                        text = "v$currentVersionName ($currentVersionCode)",
+                        text = "v$currentVersionNameStr ($currentVersionCode)",
                         style = com.nexos.app.design.NexosTypography.BodyMedium,
                         color = com.nexos.app.design.NexosColors.TextOnSurface,
                     )
                 }
             }
 
-            // Check / status
-            androidx.compose.foundation.layout.Row(
+            Row(
                 modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -125,12 +126,11 @@ fun UpdatesScreen(
                 )
             }
 
-            // Status / error
             when (status) {
                 UpdateStatus.UPDATE_AVAILABLE -> {
                     manifest?.let { m ->
                         GlassCard {
-                            androidx.compose.foundation.layout.Column(
+                            Column(
                                 modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 12.dp),
                                 verticalArrangement = Arrangement.spacedBy(12.dp),
                             ) {
@@ -185,7 +185,7 @@ fun UpdatesScreen(
                 }
                 UpdateStatus.UP_TO_DATE -> {
                     GlassCard {
-                        androidx.compose.foundation.layout.Column(
+                        Column(
                             modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 12.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
@@ -205,7 +205,7 @@ fun UpdatesScreen(
                 UpdateStatus.ERROR -> {
                     error?.let { e ->
                         GlassCard {
-                            androidx.compose.foundation.layout.Column(
+                            Column(
                                 modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 12.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
@@ -234,7 +234,6 @@ fun UpdatesScreen(
                 }
             }
 
-            // Honesty note
             GlassSurface(
                 modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
                 cornerDp = 12.dp,

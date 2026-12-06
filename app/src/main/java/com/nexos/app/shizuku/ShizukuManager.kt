@@ -89,3 +89,15 @@ class ShizukuManager private constructor(
 enum class ConnectionState {
     DISCONNECTED, CONNECTING, CONNECTED, PERMISSION_REQUIRED
 }
+
+data class PrivilegedShellResult(
+    val success: Boolean,
+    val output: String? = null,
+    val error: String? = null,
+    val exitCode: Int? = null
+) {
+    companion object {
+        fun failure(error: String? = null, exitCode: Int? = null): PrivilegedShellResult =
+            PrivilegedShellResult(false, null, error, exitCode)
+    }
+}
