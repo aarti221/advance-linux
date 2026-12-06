@@ -7,7 +7,6 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.nexos.app.design.components.NexosSurface
 
 private val DarkColorScheme = androidx.compose.material3.darkColorScheme(
     primary = NexosColors.Primary,
