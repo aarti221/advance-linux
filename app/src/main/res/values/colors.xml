@@ -53,15 +53,15 @@
     <color name="nexos_graph_ram">#A8B2C8</color>
     <color name="nexos_graph_temp">#FF4444</color>
 
-    <!-- Default theme colors (Material 3 mapping) -->
-    <color name="color_surface">#0E1628</color>
-    <color name="color_surface_variant">#141E32</color>
-    <color name="color_background">#050A14</color>
-    <color name="color_on_background">#FFFFFF</color>
-    <color name="color_on_surface">#FFFFFF</color>
-    <color name="color_outline">#1EFFFFFF</color>
-    <color name="color_inverse_surface">#1A263E</color>
-    <color name="color_inverse_on_surface">#FFFFFF</color>
-    <color name="color_inverse_primary">#00D4FF</color>
+    <!-- Theme color tokens (prefixed to avoid Android private attr conflicts) -->
+    <color name="nexos_theme_surface">#0E1628</color>
+    <color name="nexos_theme_surface_variant">#141E32</color>
+    <color name="nexos_theme_background">#050A14</color>
+    <color name="nexos_theme_on_background">#FFFFFF</color>
+    <color name="nexos_theme_on_surface">#FFFFFF</color>
+    <color name="nexos_theme_outline">#1EFFFFFF</color>
+    <color name="nexos_theme_inverse_surface">#1A263E</color>
+    <color name="nexos_theme_inverse_on_surface">#FFFFFF</color>
+    <color name="nexos_theme_inverse_primary">#00D4FF</color>
 
 </resources>
