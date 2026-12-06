@@ -66,7 +66,9 @@ class UpdateDownloader private constructor(
             connection.inputStream.use { input ->
                 outputFile.outputStream().use { out ->
                     var read: Int
-                    while (read = input.read(buffer), read != -1) {
+                    while (true) {
+                        read = input.read(buffer)
+                        if (read == -1) break
                         out.write(buffer, 0, read)
                         digest.update(buffer, 0, read)
                         downloaded += read
