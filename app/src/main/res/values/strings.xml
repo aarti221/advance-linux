@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Nexos</string>
+    <string name="tagline">Enter the Game. Control the Experience.</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_library">Library</string>
+    <string name="nav_boost">Boost</string>
+    <string name="nav_insights">Insights</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Home -->
+    <string name="home_device_status">Device Status</string>
+    <string name="home_performance_mode">Performance Mode</string>
+    <string name="home_quick_optimize">Quick Optimize</string>
+    <string name="home_recent_games">Recently Played</string>
+    <string name="home_shizuku_status">Shizuku: %s</string>
+    <string name="home_shizuku_connected">Connected</string>
+    <string name="home_shizuku_disconnected">Disconnected</string>
+    <string name="home_no_games">No games in library</string>
+    <string name="home_scan_games">Scan for games</string>
+
+    <!-- Library -->
+    <string name="library_title">Game Library</string>
+    <string name="library_search">Search games</string>
+    <string name="library_empty">No games detected</string>
+    <string name="library_add_manual">Add manually</string>
+    <string name="library_launch">Launch</string>
+    <string name="library_profile">Profile</string>
+
+    <!-- Game Details -->
+    <string name="details_launch_normal">Launch Normally</string>
+    <string name="details_launch_standard">Launch — Standard</string>
+    <string name="details_launch_balanced">Launch — Balanced</string>
+    <string name="details_launch_performance">Launch — Performance</string>
+    <string name="details_launch_custom">Launch — Custom</string>
+    <string name="details_session_history">Session History</string>
+
+    <!-- Profiles -->
+    <string name="profile_standard">Standard</string>
+    <string name="profile_balanced">Balanced</string>
+    <string name="profile_performance">Performance</string>
+    <string name="profile_extreme">Extreme</string>
+    <string name="profile_custom">Custom</string>
+
+    <!-- Shizuku -->
+    <string name="shizuku_title">Shizuku Setup</string>
+    <string name="shizuku_installed">Shizuku Installed</string>
+    <string name="shizuku_missing">Shizuku Not Installed</string>
+    <string name="shizuku_running">Service Running</string>
+    <string name="shizuku_stopped">Service Stopped</string>
+    <string name="shizuku_granted">Permission Granted</string>
+    <string name="shizuku_denied">Permission Denied</string>
+    <string name="shizuku_connect">Connect</string>
+    <string name="shizuku_reconnect">Reconnect</string>
+    <string name="shizuku_test">Test Connection</string>
+    <string name="shizuku_enhanced_mode">Enhanced Mode</string>
+    <string name="shizuku_standard_mode">Standard Mode</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_general">General</string>
+    <string name="settings_library">Game Library</string>
+    <string name="settings_performance">Performance</string>
+    <string name="settings_shizuku">Shizuku</string>
+    <string name="settings_overlay">Floating Overlay</string>
+    <string name="settings_monitoring">Monitoring</string>
+    <string name="settings_dashboard">Landscape Dashboard</string>
+    <string name="settings_updates">Updates</string>
+    <string name="settings_about">About</string>
+
+    <!-- Overlay -->
+    <string name="overlay_title">Floating Overlay</string>
+    <string name="overlay_enable">Enable Overlay</string>
+    <string name="overlay_permission_required">Overlay permission required</string>
+    <string name="overlay_grant_permission">Grant Overlay Permission</string>
+
+    <!-- Updates -->
+    <string name="updates_check_for_updates">Check for Updates</string>
+    <string name="updates_current_version">Current Version</string>
+    <string name="updates_latest_version">Latest Version</string>
+
+    <!-- About -->
+    <string name="about_title">About Nexos</string>
+    <string name="about_version">Version</string>
+    <string name="about_developer">Nexos Development Team</string>
+    <string name="about_license">MIT License</string>
+    <string name="about_privacy">Privacy</string>
+
+    <!-- Common -->
+    <string name="apply">Apply</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="skip">Skip</string>
+    <string name="next">Next</string>
+    <string name="done">Done</string>
+    <string name="error">Error</string>
+    <string name="unavailable">Unavailable</string>
+    <string name="estimated">Estimated</string>
+    <string name="measured">Measured</string>
+    <string name="system_reported">System Reported</string>
+    <string name="ok">OK</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+</resources>

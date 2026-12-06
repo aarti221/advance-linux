@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ============================================================
+         NEXOS Design System — Electric Blue
+         Premium, futuristic, technical gaming intelligence
+         ============================================================ -->
+
+    <!-- Primary brand -->
+    <color name="nexos_primary">#00D4FF</color>
+    <color name="nexos_primary_container">#00D4FF1A</color>
+    <color name="nexos_primary_on">#001E2A</color>
+
+    <!-- Secondary -->
+    <color name="nexos_secondary">#00B4E8</color>
+    <color name="nexos_secondary_container">#00B4E81A</color>
+
+    <!-- Backgrounds -->
+    <color name="nexos_background">#050A14</color>
+    <color name="nexos_background_variant">#0A1222</color>
+    <color name="nexos_surface">#0E1628</color>
+    <color name="nexos_surface_variant">#141E32</color>
+    <color name="nexos_surface_bright">#1A263E</color>
+
+    <!-- Text -->
+    <color name="nexos_text_on_background">#FFFFFF</color>
+    <color name="nexos_text_on_surface">#FFFFFF</color>
+    <color name="nexos_text_dim">#A8B2C8</color>
+    <color name="nexos_text_soft">#6E7A90</color>
+
+    <!-- Glass / translucent -->
+    <color name="nexos_glass_fill">rgba(255, 255, 255, 0.06)</color>
+    <color name="nexos_glass_fill_strong">rgba(255, 255, 255, 0.10)</color>
+    <color name="nexos_glass_stroke">rgba(255, 255, 255, 0.18)</color>
+    <color name="nexos_glass_stroke_soft">rgba(255, 255, 255, 0.08)</color>
+
+    <!-- Electric blue accents -->
+    <color name="nexos_accent_glow">rgba(0, 212, 255, 0.35)</color>
+    <color name="nexos_accent_dim">rgba(0, 212, 255, 0.12)</color>
+    <color name="nexos_energy_pulse">#00D4FF</color>
+
+    <!-- Status colors -->
+    <color name="nexos_success">#00E5A0</color>
+    <color name="nexos_warning">#FFB300</color>
+    <color name="nexos_critical">#FF4444</color>
+    <color name="nexos_thermal_normal">#00D4FF</color>
+    <color name="nexos_thermal_warm">#FFB300</color>
+    <color name="nexos_thermal_hot">#FF6600</color>
+    <color name="nexos_thermal_critical">#FF4444</color>
+
+    <!-- Graph / data viz -->
+    <color name="nexos_graph_cpu">#00D4FF</color>
+    <color name="nexos_graph_gpu">#00B4E8</color>
+    <color name="nexos_graph_ram">#A8B2C8</color>
+    <color name="nexos_graph_temp">#FF4444</color>
+
+    <!-- Default theme colors (Material 3 mapping) -->
+    <color name="color_surface">#0E1628</color>
+    <color name="color_surface_variant">#141E32</color>
+    <color name="color_background">#050A14</color>
+    <color name="color_on_background">#FFFFFF</color>
+    <color name="color_on_surface">#FFFFFF</color>
+    <color name="color_outline">rgba(255, 255, 255, 0.12)</color>
+    <color name="color_inverse_surface">#1A263E</color>
+    <color name="color_inverse_on_surface">#FFFFFF</color>
+    <color name="color_inverse_primary">#00D4FF</color>
+
+</resources>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Base Nexos theme -->
+    <style name="Theme.Nexos" parent="android:Theme.Material3.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/nexos_background</item>
+        <item name="android:colorBackground">@color/nexos_background</item>
+        <item name="android:colorSurface">@color/nexos_surface</item>
+        <item name="android:colorOnBackground">@color/nexos_text_on_background</item>
+        <item name="android:colorOnSurface">@color/nexos_text_on_surface</item>
+        <item name="android:colorPrimary">@color/nexos_primary</item>
+        <item name="android:colorOnPrimary">@color/nexos_primary_on</item>
+        <item name="android:colorSecondary">@color/nexos_secondary</item>
+        <item name="android:colorOnSecondary">@color/nexos_primary_on</item>
+        <item name="android:colorOutline">@color/color_outline</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:statusBarColor" tools:targetApi="l">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/nexos_background</item>
+        <item name="android:forceDarkAllowed">false</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:windowTranslucentStatus">false</item>
+        <item name="android:windowTranslucentNavigation">false</item>
+    </style>
+
+    <!-- Splash theme -->
+    <style name="Theme.Nexos.Splash" parent="Theme.Nexos">
+        <item name="android:windowBackground">@drawable/nexos_splash_background</item>
+    </style>
+
+</resources>
