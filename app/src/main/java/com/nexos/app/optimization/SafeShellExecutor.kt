@@ -6,7 +6,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import kotlinx.coroutines.runBlocking
 
 /**
  * SafeShellExecutor — controlled internal shell execution layer.
@@ -54,10 +53,10 @@ object SafeShellExecutor {
                 error = result.error,
                 exitCode = result.exitCode,
                 operationId = operationId,
-                command = command
+                command = command.joinToString(" ")
             )
         } catch (e: Exception) {
-            PrivilegedShellResult.failure("Shizuku execution error: ${e.message}", null, operationId, command)
+            PrivilegedShellResult.failure("Shizuku execution error: ${e.message}", null, operationId, command.joinToString(" "))
         }
     }
 
@@ -95,10 +94,10 @@ object SafeShellExecutor {
                 error = result.error,
                 exitCode = result.exitCode,
                 operationId = operationId,
-                command = command
+                command = command.joinToString(" ")
             )
         } catch (e: Exception) {
-            PrivilegedShellResult.failure("Direct execution error: ${e.message}", null, operationId, command)
+            PrivilegedShellResult.failure("Direct execution error: ${e.message}", null, operationId, command.joinToString(" "))
         }
     }
 
@@ -138,9 +137,6 @@ object SafeShellExecutor {
             return@withContext result ?: throw CancellationException("Direct command timed out")
         }
 
-    companion object {
-        private val TAG = "NexosSafeShell"
-    }
 }
 
 /**
@@ -156,6 +152,6 @@ data class PrivilegedShellResult(
 ) {
     companion object {
         fun failure(error: String?, exitCode: Int? = null, operationId: String = "", command: String = "") =
-            PrivilegedShellResult(false, null, error, exitCode, operationId, command)
+            PrivilegedShellResult(false, null, error, exitCode, operationId, command.joinToString(" "))
     }
 }

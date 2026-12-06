@@ -121,3 +121,28 @@ Nexos monitors its own resource usage via `MonitoringManager`:
 - **Monitoring stops** when gaming session ends
 - **Overlay sampling** is INTENSIVE only while overlay is expanded
 - No excessive polling; all samplers use coroutines with timeouts
+
+## Configuring the in-app updater
+
+The updater is intentionally disabled until a trusted HTTPS manifest host is configured.
+Set `NEXOS_UPDATE_BASE_URL` as a Gradle project property or environment variable. The app
+requests `<base-url>/stable.json` (or the selected channel file).
+
+Example manifest:
+
+```json
+{
+  "versionCode": 2,
+  "versionName": "1.1.0",
+  "downloadUrl": "https://example.com/releases/Nexos-1.1.0.apk",
+  "sha256": "REPLACE_WITH_64_HEX_SHA256_CHARACTERS",
+  "releaseNotes": "Bug fixes and improvements",
+  "minSupportedVersionCode": 1,
+  "channel": "stable"
+}
+```
+
+The APK URL must use HTTPS and its SHA-256 must match the downloaded file. In GitHub Actions,
+add `NEXOS_UPDATE_BASE_URL` as a repository variable or secret and pass it into the Gradle
+build environment. Do not commit private release credentials or signing keys to the repository.
+

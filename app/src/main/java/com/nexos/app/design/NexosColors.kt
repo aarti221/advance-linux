@@ -60,10 +60,5 @@ object NexosColors {
 
     // Utility: create a semi-transparent color
     fun withAlpha(color: Long, alpha: Float): Color =
-        Color(
-            (color shr 24 and 0xFF toInt()) toInt(),
-            (color shr 16 and 0xFF toInt()) toInt(),
-            (color shr 8 and 0xFF toInt()) toInt(),
-            (color and 0xFF toInt()) toInt(),
-        ).copy(alpha = alpha)
+        Color(color.toInt()).copy(alpha = alpha.coerceIn(0f, 1f))
 }

@@ -114,7 +114,7 @@ data class OptimizationOperation(
     fun isSupportedOn(profile: DeviceProfile, context: android.content.Context): Boolean {
         if (Build.VERSION.SDK_INT < minApi) return false
         if (maxApi != null && Build.VERSION.SDK_INT > maxApi) return false
-        if (requiresShizuku && !profile.shizukuConnected.value) return false
+        if (requiresShizuku && profile.shizukuConnected.value != true) return false
         if (requiredPermission != null) {
             // Permission check is done at request time; here we just note it
         }
@@ -243,7 +243,7 @@ object OperationRegistry {
                     listOf("cmd", "activity", "set-background-process-limit", limit)
                 },
                 validateArgs = { args ->
-                    args.isEmpty() || (args.size == 1 && args[0].toIntOrNull()?.in(1..16) == true)
+                    args.isEmpty() || (args.size == 1 && args[0].toIntOrNull()?.let { it in 1..16 } == true)
                 },
                 verifyResult = { result -> result.success },
                 rollbackCommand = { args ->
@@ -272,7 +272,7 @@ object OperationRegistry {
                     listOf("settings", "put", "global", "window_animation_scale", scale)
                 },
                 validateArgs = { args ->
-                    args.isEmpty() || (args.size == 1 && args[0].toDoubleOrNull()?.in(0.0..3.0) == true)
+                    args.isEmpty() || (args.size == 1 && args[0].toDoubleOrNull()?.let { it in 0.0..3.0 } == true)
                 },
                 verifyResult = { result -> result.success },
                 rollbackCommand = { args ->

@@ -2,18 +2,22 @@ package com.nexos.app.updater
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nexos.app.BuildConfig
 import com.nexos.app.updater.model.DownloadOutcome
 import com.nexos.app.updater.model.DownloadResult
 import com.nexos.app.updater.model.UpdateCheckResult
 import com.nexos.app.updater.model.UpdateManifest
 import com.nexos.app.updater.model.UpdateStatus
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.io.File
 
 /**
  * UpdateViewModel — manages update checking and download.
@@ -51,6 +55,8 @@ class UpdateViewModel private constructor(
     private val _downloadProgress = MutableStateFlow<Float>(0f)
     val downloadProgress: StateFlow<Float> = _downloadProgress.asStateFlow()
 
+    private var downloadJob: Job? = null
+
     init {
         // Check for updates on init if auto-check enabled
         // (Auto-check preference is read in the screen)
@@ -85,12 +91,19 @@ class UpdateViewModel private constructor(
             _isDownloading.value = true
             _error.value = null
             try {
-                val outcome = downloader.download(manifest.downloadUrl, manifest.sha256)
+                val outcome = downloader.download(manifest.downloadUrl, manifest.sha256) { progress ->
+                    _downloadProgress.value = progress.percent
+                }
                 when (outcome.result) {
                     DownloadResult.SUCCESS -> {
-                        _status.value = UpdateStatus.UP_TO_DATE
-                        // Prompt installation via Android package installer
-                        promptInstall(File(outcome.filePath!!), manifest)
+                        val apkPath = outcome.filePath
+                        val apkFile = apkPath?.let { File(it) }
+                        if (apkFile != null && apkFile.isFile) {
+                            // Prompt installation via Android package installer.
+                            promptInstall(apkFile, manifest)
+                        } else {
+                            _error.value = "Download completed but the APK file could not be found."
+                        }
                     }
                     DownloadResult.INTEGRITY_ERROR -> {
                         _error.value = outcome.error ?: "Checksum verification failed"
@@ -99,10 +112,13 @@ class UpdateViewModel private constructor(
                         _error.value = outcome.error ?: "Download failed"
                     }
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 _error.value = e.message ?: "Download error"
             } finally {
                 _isDownloading.value = false
+                downloadJob = null
             }
         }
     }
@@ -114,7 +130,7 @@ class UpdateViewModel private constructor(
      */
     private fun promptInstall(apkFile: java.io.File, manifest: UpdateManifest) {
         val intent = Intent(Intent.ACTION_VIEW).apply {
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
             val uri = FileProvider.getUriForFile(
                 context,
                 "${context.packageName}.provider",
@@ -138,6 +154,7 @@ class UpdateViewModel private constructor(
      */
     fun cancelDownload() {
         downloader.cancel()
+        downloadJob?.cancel()
         _isDownloading.value = false
     }
 

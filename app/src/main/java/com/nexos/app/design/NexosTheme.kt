@@ -2,11 +2,14 @@ package com.nexos.app.design
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
+import androidx.compose.material3.lightColorScheme
+import android.os.Build
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.background
 
 private val DarkColorScheme = androidx.compose.material3.darkColorScheme(
     primary = NexosColors.Primary,
@@ -30,7 +33,19 @@ fun NexosTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
-    val colorScheme = if (darkTheme) DarkColorScheme else dynamicLightColorScheme()
+    val context = LocalContext.current
+    val colorScheme = when {
+        darkTheme -> DarkColorScheme
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> dynamicLightColorScheme(context)
+        else -> lightColorScheme(
+            primary = NexosColors.Primary,
+            secondary = NexosColors.Secondary,
+            background = NexosColors.Background,
+            surface = NexosColors.Surface,
+            onBackground = NexosColors.TextOnBackground,
+            onSurface = NexosColors.TextOnSurface,
+        )
+    }
 
     MaterialTheme(
         colorScheme = colorScheme,

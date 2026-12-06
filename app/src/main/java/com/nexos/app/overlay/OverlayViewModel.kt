@@ -9,6 +9,7 @@ import com.nexos.app.monitoring.model.MonitoringSnapshot
 import com.nexos.app.monitoring.model.SamplingMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 /**
@@ -57,8 +58,16 @@ class OverlayViewModel private constructor(
     val isMonitoring: StateFlow<Boolean> = _isMonitoring.asStateFlow()
 
     init {
-        manager.snapshot.collect { snap ->
-            _snapshot.value = snap
+        viewModelScope.launch {
+            manager.snapshot.collect { snap ->
+                _snapshot.value = snap
+            }
+        }
+        _isMonitoring.value = manager.isMonitoring.value
+        viewModelScope.launch {
+            manager.isMonitoring.collect { active ->
+                _isMonitoring.value = active
+            }
         }
     }
 
@@ -103,6 +112,11 @@ class OverlayViewModel private constructor(
 
     fun setMode(mode: PerformanceMode) {
         _currentMode.value = mode
+    }
+
+    override fun onCleared() {
+        manager.stopMonitoring()
+        super.onCleared()
     }
 
     companion object {

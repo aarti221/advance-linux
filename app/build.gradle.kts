@@ -4,6 +4,10 @@ plugins {
     alias(libs.plugins.navigation.safe.args)
 }
 
+val configuredUpdateBaseUrl =
+    (project.findProperty("NEXOS_UPDATE_BASE_URL") as String?)
+        ?: System.getenv("NEXOS_UPDATE_BASE_URL").orEmpty()
+
 android {
     namespace = "com.nexos.app"
     compileSdk = 36
@@ -14,6 +18,11 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0.0"
+        buildConfigField(
+            "String",
+            "UPDATE_BASE_URL",
+            "\"${configuredUpdateBaseUrl.replace("\\", "\\\\").replace("\"", "\\\"")}\""
+        )
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
     }
@@ -66,6 +75,7 @@ dependencies {
     implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.compose.material)
     implementation(libs.androidx.compose.material3)
+    implementation("androidx.compose.material:material-icons-extended")
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.compose.runtime)
     implementation(libs.androidx.compose.animation)

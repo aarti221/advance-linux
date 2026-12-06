@@ -1,10 +1,13 @@
 package com.nexos.app.overlay
 
 import android.content.Context
+import android.content.Intent
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 /**
@@ -38,6 +41,19 @@ class OverlaySettingsViewModel private constructor(
 
     fun openOverlaySettings() {
         permissionManager.openOverlaySettings()
+    }
+
+    fun startOverlay() {
+        if (permissionManager.isOverlayPermissionGranted()) {
+            ContextCompat.startForegroundService(
+                context,
+                Intent(context, OverlayService::class.java)
+            )
+        }
+    }
+
+    fun stopOverlay() {
+        context.stopService(Intent(context, OverlayService::class.java))
     }
 
     fun updateAlpha(alpha: Float) {

@@ -1,6 +1,6 @@
 package com.nexos.app.monitoring.model
 
-import com.nexos.app.device-intelligence.model.DataProvenance
+import com.nexos.app.deviceintelligence.model.DataProvenance
 
 /**
  * A single live monitoring sample.

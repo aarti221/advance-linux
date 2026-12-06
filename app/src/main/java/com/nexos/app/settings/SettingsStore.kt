@@ -1,9 +1,8 @@
 package com.nexos.app.settings
 
 import android.content.Context
-import androidx.datastore.preferences.core.createDataStore
+import androidx.datastore.preferences.preferencesDataStore
 import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.preferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.floatPreferencesKey
@@ -13,6 +12,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
 
 /**
  * SettingsStore — persistent settings using DataStore Preferences.
@@ -20,19 +20,21 @@ import kotlinx.coroutines.withContext
  * All settings are stored locally on the device. Nothing is transmitted
  * without user consent (NEXOS §21 Privacy & Security).
  */
+private val Context.nexosDataStore by preferencesDataStore(name = "nexos_settings")
+
 class SettingsStore private constructor(
     private val context: Context,
     private val scope: CoroutineScope
 ) {
 
-    private val dataStore = context.createDataStore(name = "nexos_settings")
+    internal val dataStore = context.nexosDataStore
 
     // ── General ──
-    private val themeKey = stringPreferencesKey("theme")
+    internal val themeKey = stringPreferencesKey("theme")
     private val languageKey = stringPreferencesKey("language")
-    private val hapticsKey = booleanPreferencesKey("haptics_enabled")
+    internal val hapticsKey = booleanPreferencesKey("haptics_enabled")
     private val animationIntensityKey = floatPreferencesKey("animation_intensity")
-    private val reducedMotionKey = booleanPreferencesKey("reduced_motion")
+    internal val reducedMotionKey = booleanPreferencesKey("reduced_motion")
     private val startupBehaviorKey = stringPreferencesKey("startup_behavior")
 
     // ── Game Library ──
@@ -41,18 +43,18 @@ class SettingsStore private constructor(
     private val showFavoritesFirstKey = booleanPreferencesKey("show_favorites_first")
 
     // ── Performance ──
-    private val defaultProfileKey = stringPreferencesKey("default_performance_profile")
-    private val autoOptimizeKey = booleanPreferencesKey("auto_optimize")
+    internal val defaultProfileKey = stringPreferencesKey("default_performance_profile")
+    internal val autoOptimizeKey = booleanPreferencesKey("auto_optimize")
     private val restoreAfterGamingKey = booleanPreferencesKey("restore_after_gaming")
     private val thermalWarningsKey = booleanPreferencesKey("thermal_warnings")
     private val batteryWarningsKey = booleanPreferencesKey("battery_warnings")
 
     // ── Shizuku ──
-    private val enhancedModeKey = booleanPreferencesKey("enhanced_mode")
+    internal val enhancedModeKey = booleanPreferencesKey("enhanced_mode")
 
     // ── Overlay ──
-    private val overlayEnabledKey = booleanPreferencesKey("overlay_enabled")
-    private val overlayAlphaKey = floatPreferencesKey("overlay_alpha")
+    internal val overlayEnabledKey = booleanPreferencesKey("overlay_enabled")
+    internal val overlayAlphaKey = floatPreferencesKey("overlay_alpha")
     private val overlaySizeKey = stringPreferencesKey("overlay_size")
     private val overlayAutoHideKey = booleanPreferencesKey("overlay_auto_hide")
 
@@ -65,13 +67,13 @@ class SettingsStore private constructor(
     private val dashboardLayoutKey = stringPreferencesKey("dashboard_layout")
 
     // ── Notifications ──
-    private val gamingNotificationsKey = booleanPreferencesKey("gaming_notifications")
+    internal val gamingNotificationsKey = booleanPreferencesKey("gaming_notifications")
     private val sessionSummariesKey = booleanPreferencesKey("session_summaries")
-    private val thermalAlertsKey = booleanPreferencesKey("thermal_alerts")
+    internal val thermalAlertsKey = booleanPreferencesKey("thermal_alerts")
     private val optimizationResultsKey = booleanPreferencesKey("optimization_results")
 
     // ── Updates ──
-    private val autoCheckUpdatesKey = booleanPreferencesKey("auto_check_updates")
+    internal val autoCheckUpdatesKey = booleanPreferencesKey("auto_check_updates")
     private val updateCheckFrequencyKey = stringPreferencesKey("update_check_frequency")
 
     init {

@@ -11,12 +11,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Icons
+import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -29,6 +31,9 @@ import com.nexos.app.design.NexosTypography
 import com.nexos.app.design.components.ElectricButton
 import com.nexos.app.design.components.GlassCard
 import com.nexos.app.design.components.GlassSurface
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.filled.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -51,13 +56,14 @@ fun GameDetailsScreen(
             TopAppBar(
                 title = { Text(text = game?.name ?: packageName) },
                 navigationIcon = {
-                    Icon(
+                    IconButton(onClick = onNavigateBack) {
+                        Icon(
                         imageVector = Icons.Default.ArrowBack,
                         contentDescription = "Back",
                         tint = Color.White,
                     )
+                    }
                 },
-                onNavigationClick = onNavigateBack,
                 colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
                     containerColor = NexosColors.Surface,
                 ),

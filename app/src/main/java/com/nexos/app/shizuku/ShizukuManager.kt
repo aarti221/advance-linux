@@ -9,8 +9,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.nexos.app.optimization.SafeShellExecutor
+import com.nexos.app.optimization.PrivilegedShellResult
 
 /**
  * ShizukuManager — wraps the official Shizuku API for Nexos Enhanced mode.
@@ -81,16 +84,16 @@ class ShizukuManager private constructor(
      * Execute a privileged operation through Shizuku, if connected.
      * The operation must be pre-approved in the OperationRegistry.
      */
-    suspend fun executePrivileged(operationId: String, args: List<String>): PrivilegedResult {
+    suspend fun executePrivileged(operationId: String, args: List<String>): PrivilegedShellResult {
         if (binder == null || !_isPermissionGranted.value) {
-            return PrivilegedResult.failure("Shizuku not connected or permission not granted")
+            return PrivilegedShellResult.failure("Shizuku not connected or permission not granted")
         }
         return withContext(Dispatchers.Default) {
             try {
                 // Delegate to the SafeShellExecutor with the Shizuku binder
                 SafeShellExecutor.executeViaShizuku(binder!!, operationId, args)
             } catch (e: Exception) {
-                PrivilegedResult.failure("Execution error: ${e.message}")
+                PrivilegedShellResult.failure("Execution error: ${e.message}")
             }
         }
     }
@@ -121,19 +124,3 @@ enum class ConnectionState {
     DISCONNECTED, CONNECTING, CONNECTED, PERMISSION_REQUIRED
 }
 
-/**
- * Result of a privileged Shizuku operation.
- */
-data class PrivilegedResult(
-    val success: Boolean,
-    val output: String? = null,
-    val error: String? = null,
-    val exitCode: Int? = null,
-) {
-    companion object {
-        fun success(output: String? = null, exitCode: Int? = null) =
-            PrivilegedResult(true, output, null, exitCode)
-        fun failure(error: String, exitCode: Int? = null) =
-            PrivilegedResult(false, null, error, exitCode)
-    }
-}

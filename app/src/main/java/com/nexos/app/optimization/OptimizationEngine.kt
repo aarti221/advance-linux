@@ -137,7 +137,7 @@ class OptimizationEngine private constructor(
     private fun toOptimizationResult(
         op: OptimizationOperation,
         args: List<String>,
-        shellResult: com.nexos.app.shizuku.PrivilegedShellResult
+        shellResult: PrivilegedShellResult
     ): OptimizationResult {
         val applied = shellResult.success
         val verification = if (applied) {

@@ -10,7 +10,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Icons
+import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
@@ -18,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -31,6 +33,9 @@ import com.nexos.app.design.components.GlassCard
 import com.nexos.app.design.components.GlassSurface
 import com.nexos.app.overlay.OverlayPermissionManager
 import com.nexos.app.overlay.OverlaySize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material.icons.filled.*
+import androidx.compose.foundation.layout.height
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -54,13 +59,14 @@ fun OverlaySettingsScreen(
             TopAppBar(
                 title = { Text(text = "Overlay Settings") },
                 navigationIcon = {
-                    Icon(
+                    IconButton(onClick = onNavigateBack) {
+                        Icon(
                         imageVector = Icons.Default.ArrowBack,
                         contentDescription = "Back",
                         tint = Color.White,
                     )
+                    }
                 },
-                onNavigationClick = onNavigateBack,
                 colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
                     containerColor = NexosColors.Surface,
                 ),
@@ -119,6 +125,19 @@ fun OverlaySettingsScreen(
                             style = NexosTypography.BodySmall,
                             color = NexosColors.Success,
                             modifier = Modifier.padding(top = 8.dp),
+                        )
+                    }
+
+                    if (isPermissionGranted) {
+                        ElectricButton(
+                            onClick = { viewModel.startOverlay() },
+                            text = "Start Floating Overlay",
+                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                        )
+                        ElectricButton(
+                            onClick = { viewModel.stopOverlay() },
+                            text = "Stop Floating Overlay",
+                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                         )
                     }
 

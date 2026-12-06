@@ -5,6 +5,9 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.BatteryManager
+import android.os.PowerManager
+import android.content.Intent
+import android.content.IntentFilter
 import android.util.DisplayMetrics
 import android.view.WindowManager
 import com.nexos.app.deviceintelligence.model.*
@@ -63,7 +66,7 @@ interface ScanListener {
  * All metrics report their provenance (MEASURED / SYSTEM_REPORTED / ESTIMATED / UNAVAILABLE).
  * If a metric cannot be accessed, it is reported as unavailable — never invented.
  */
-class DeviceScanner private constructor(
+class DeviceScanner internal constructor(
     private val context: Context,
     private val listener: ScanListener? = null
 ) {
@@ -212,7 +215,7 @@ class DeviceScanner private constructor(
         mapOf(
             "cores" to cores.toString(),
             "architecture" to architecture,
-            "maxFreqMHz" to maxFreqMHz ?: "",
+            "maxFreqMHz" to (maxFreqMHz ?: ""),
         )
     }
 
@@ -265,13 +268,15 @@ class DeviceScanner private constructor(
         // Android ThermalManager (API 31+)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             try {
-                val thermalManager = context.getSystemService(Context.THERMAL_SERVICE) as android.os.ThermalManager
-                val currentStatus = thermalManager.currentTemperatureStatus
-                state = when (currentStatus) {
-                    android.os.ThermalManager.THERMAL_STATUS_NORMAL -> "NORMAL"
-                    android.os.ThermalManager.THERMAL_STATUS_WARM -> "WARM"
-                    android.os.ThermalManager.THERMAL_STATUS_HOT -> "HOT"
-                    android.os.ThermalManager.THERMAL_STATUS_CRITICAL -> "CRITICAL"
+                val powerManager = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+                state = when (powerManager.currentThermalStatus) {
+                    PowerManager.THERMAL_STATUS_NONE -> "NORMAL"
+                    PowerManager.THERMAL_STATUS_LIGHT -> "WARM"
+                    PowerManager.THERMAL_STATUS_MODERATE -> "HOT"
+                    PowerManager.THERMAL_STATUS_SEVERE,
+                    PowerManager.THERMAL_STATUS_CRITICAL,
+                    PowerManager.THERMAL_STATUS_EMERGENCY,
+                    PowerManager.THERMAL_STATUS_SHUTDOWN -> "CRITICAL"
                     else -> "UNAVAILABLE"
                 }
             } catch (_: Exception) {
@@ -281,10 +286,10 @@ class DeviceScanner private constructor(
 
         // Battery temperature via BatteryManager (system-reported, tenths of Celsius)
         try {
-            val batteryManager = context.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                val tempInt = batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_TEMPERATURE)
-                temp = (tempInt / 10.0f).toString()
+            val batteryIntent = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+            val tempTenthsCelsius = batteryIntent?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, -1) ?: -1
+            if (tempTenthsCelsius >= 0) {
+                temp = (tempTenthsCelsius / 10.0f).toString()
             }
         } catch (_: Exception) {
             // ignore
@@ -292,7 +297,7 @@ class DeviceScanner private constructor(
 
         mapOf(
             "state" to state,
-            "tempCelsius" to temp ?: "",
+            "tempCelsius" to (temp ?: ""),
         )
     }
 
@@ -320,7 +325,7 @@ class DeviceScanner private constructor(
             "widthPx" to metrics.widthPixels.toString(),
             "heightPx" to metrics.heightPixels.toString(),
             "density" to metrics.density.toString(),
-            "refreshRateHz" to refreshRate ?: "",
+            "refreshRateHz" to (refreshRate ?: ""),
         )
     }
 
@@ -417,7 +422,7 @@ class ScanManager private constructor(
         if (isScanning) return currentProfile ?: DeviceScanner(context).scanFullDevice()
         isScanning = true
 
-        val scanner = DeviceScanner(context, object : DeviceScanner.ScanListener {
+        val scanner = DeviceScanner(context, object : ScanListener {
             override fun onStageResult(result: StageResult) {
                 stageListeners.forEach { it(result) }
             }

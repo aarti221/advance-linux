@@ -1,4 +1,4 @@
-package com.nexos.app.game-detection
+package com.nexos.app.gamedetection
 
 import android.content.Context
 import android.content.Intent
@@ -13,6 +13,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 import java.util.*
 
@@ -29,7 +30,6 @@ import java.util.*
 class GameRepository private constructor(
     private val context: Context,
     private val gameDao: GameDao,
-    private val coroutineScope: CoroutineScope,
 ) {
 
     private val logger = Log
@@ -41,7 +41,14 @@ class GameRepository private constructor(
     suspend fun scanInstalledGames(): Int {
         return withContext(Dispatchers.Default) {
             val detected = discoverGames()
-            gameDao.insertAll(detected)
+            detected.forEach { game ->
+                gameDao.upsertDetected(
+                    packageName = game.packageName,
+                    name = game.name,
+                    category = game.category,
+                    iconPackage = game.iconPackage
+                )
+            }
             detected.size
         }
     }
@@ -234,6 +241,7 @@ fun observeGames(): Flow<List<GameEntity>> = gameDao.getAllGames()
 companion object {
     fun create(context: Context): GameRepository {
         val db = AppDatabase.getDatabase(context)
-        return GameRepository(context, db.gameDao(), CoroutineScope(Dispatchers.Main.immediate))
+        return GameRepository(context.applicationContext, db.gameDao())
     }
+}
 }

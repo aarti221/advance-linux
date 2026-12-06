@@ -13,7 +13,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Icons
+import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
@@ -21,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -34,6 +36,9 @@ import com.nexos.app.design.components.GlassCard
 import com.nexos.app.design.components.GlassSurface
 import com.nexos.app.navigation.Route
 import com.nexos.app.settings.SettingsViewModel
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.filled.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -72,13 +77,14 @@ fun SettingsScreen(
             TopAppBar(
                 title = { Text(text = "Settings", style = NexosTypography.HeadlineMedium) },
                 navigationIcon = {
-                    Icon(
+                    IconButton(onClick = onNavigateBack) {
+                        Icon(
                         imageVector = Icons.Default.ArrowBack,
                         contentDescription = "Back",
                         tint = Color.White,
                     )
+                    }
                 },
-                onNavigationClick = onNavigateBack,
                 colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
                     containerColor = NexosColors.Surface,
                 ),
@@ -175,7 +181,7 @@ fun SettingsScreen(
                     title = "Shizuku Setup",
                     subtitle = "Connect, permission, troubleshooting",
                     trailingText = "Setup",
-                    onClick = { onNavigateTo(Route.ShizukuSetup.route) },
+                    onClick = { onNavigateTo(Route.ShizukuSetup) },
                 )
             }
 
@@ -191,7 +197,7 @@ fun SettingsScreen(
                     title = "Overlay Settings",
                     subtitle = "Position, transparency, size, auto-hide",
                     trailingText = "Settings",
-                    onClick = { onNavigateTo(Route.OverlaySettings.route) },
+                    onClick = { onNavigateTo(Route.OverlaySettings) },
                 )
             }
 
@@ -249,7 +255,7 @@ fun SettingsScreen(
                     title = "Check for Updates",
                     subtitle = "Current version: $versionName",
                     trailingText = "Check Now",
-                    onClick = { onNavigateTo(Route.Updates.route) },
+                    onClick = { onNavigateTo(Route.Updates) },
                 )
                 SettingToggle(
                     title = "Auto-Check Updates",

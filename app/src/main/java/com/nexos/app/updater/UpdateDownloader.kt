@@ -1,144 +1,121 @@
 package com.nexos.app.updater
 
 import android.content.Context
-import android.os.Environment
 import com.nexos.app.updater.model.DownloadOutcome
 import com.nexos.app.updater.model.DownloadProgress
 import com.nexos.app.updater.model.DownloadResult
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
 
-/**
- * UpdateDownloader — downloads an APK update and verifies its SHA-256 checksum.
- *
- * Downloads to the app's external cache directory (no special storage permission
- * needed on modern Android). Verifies SHA-256 against the manifest before
- * reporting success. The user then confirms installation via Android's
- * package installer (Intent.ACTION_VIEW with the APK file URI).
- *
- * Nexos never silently installs updates.
- */
-class UpdateDownloader private constructor(
-    private val context: Context,
-    private val scope: CoroutineScope
-) {
+class UpdateDownloader private constructor(private val context: Context) {
+    @Volatile private var activeConnection: HttpURLConnection? = null
 
-    private var currentJob: Job? = null
+    suspend fun download(
+        updateUrl: String,
+        expectedSha256: String,
+        onProgress: (DownloadProgress) -> Unit = {}
+    ): DownloadOutcome = withContext(Dispatchers.IO) {
+        if (!updateUrl.startsWith("https://")) {
+            return@withContext DownloadOutcome(DownloadResult.FAILED, error = "APK URL must use HTTPS.")
+        }
+        if (!expectedSha256.matches(Regex("(?i)^[a-f0-9]{64}$"))) {
+            return@withContext DownloadOutcome(DownloadResult.INTEGRITY_ERROR, error = "Invalid SHA-256 checksum in update manifest.")
+        }
 
-    /**
-     * Download an update from the given URL.
-     * Returns a DownloadOutcome with the result and file path.
-     */
-    suspend fun download(updateUrl: String, expectedSha256: String): DownloadOutcome {
-        return withContext(Dispatchers.Default) {
-            val cacheDir = context.getExternalCacheDir() ?: context.cacheDir
-            val outputFile = File(cacheDir, "Nexos-update.apk")
+        val outputFile = File(context.cacheDir, "Nexos-update.apk")
+        var connection: HttpURLConnection? = null
+        try {
+            val url = URL(updateUrl)
+            connection = (url.openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = 15_000
+                readTimeout = 30_000
+                instanceFollowRedirects = true
+                doInput = true
+            }
+            activeConnection = connection
 
-            try {
-                val url = URL(updateUrl)
-                val connection = url.openConnection() as HttpURLConnection
-                connection.requestMethod = "GET"
-                connection.connectTimeout = 15000
-                connection.readTimeout = 30000
-                connection.doInput = true
+            val responseCode = connection.responseCode
+            if (!connection.url.protocol.equals("https", ignoreCase = true)) {
+                return@withContext DownloadOutcome(DownloadResult.FAILED, error = "APK download redirected to an insecure URL.")
+            }
+            if (responseCode != HttpURLConnection.HTTP_OK) {
+                return@withContext DownloadOutcome(
+                    DownloadResult.FAILED,
+                    error = "Download failed: HTTP $responseCode"
+                )
+            }
 
-                val responseCode = connection.responseCode
-                if (responseCode != 200) {
-                    connection.disconnect()
-                    DownloadOutcome(
-                        result = DownloadResult.FAILED,
-                        error = "Download failed: HTTP $responseCode",
-                    )
-                } else {
-                    val contentLength = connection.contentLength.toLong()
-                    val inputStream = connection.inputStream
-                    val downloaded = copyAndHash(inputStream, outputFile, contentLength)
-                    connection.disconnect()
+            val totalBytes = connection.contentLengthLong
+            if (totalBytes > MAX_DOWNLOAD_BYTES) {
+                return@withContext DownloadOutcome(DownloadResult.FAILED, error = "APK exceeds the 1 GB safety limit.")
+            }
 
-                    // Verify SHA-256
-                    val actualSha256 = sha256File(outputFile)
-                    if (actualSha256 != expectedSha256) {
-                        outputFile.delete()
-                        DownloadOutcome(
-                            result = DownloadResult.INTEGRITY_ERROR,
-                            error = "Checksum mismatch: download may be corrupted or tampered",
-                        )
-                    } else {
-                        DownloadOutcome(
-                            result = DownloadResult.SUCCESS,
-                            filePath = outputFile.absolutePath,
+            val digest = MessageDigest.getInstance("SHA-256")
+            var downloaded = 0L
+            connection.inputStream.use { input ->
+                outputFile.outputStream().buffered().use { output ->
+                    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                    while (true) {
+                        currentCoroutineContext().ensureActive()
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        downloaded += count
+                        if (downloaded > MAX_DOWNLOAD_BYTES) {
+                            throw IllegalStateException("APK exceeds the 1 GB safety limit.")
+                        }
+                        output.write(buffer, 0, count)
+                        digest.update(buffer, 0, count)
+                        onProgress(
+                            DownloadProgress(
+                                totalBytes = totalBytes,
+                                downloadedBytes = downloaded,
+                                percent = if (totalBytes > 0) (downloaded.toFloat() / totalBytes).coerceIn(0f, 1f) else 0f
+                            )
                         )
                     }
                 }
-            } catch (e: Exception) {
+            }
+
+            val actual = digest.digest().joinToString("") { "%02x".format(it) }
+            if (!actual.equals(expectedSha256, ignoreCase = true)) {
+                outputFile.delete()
                 DownloadOutcome(
-                    result = DownloadResult.FAILED,
-                    error = e.message ?: "Download error",
+                    DownloadResult.INTEGRITY_ERROR,
+                    error = "Checksum mismatch: downloaded APK failed SHA-256 verification."
                 )
+            } else {
+                DownloadOutcome(DownloadResult.SUCCESS, filePath = outputFile.absolutePath)
             }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            outputFile.delete()
+            throw e
+        } catch (e: Exception) {
+            outputFile.delete()
+            DownloadOutcome(DownloadResult.FAILED, error = e.message ?: "Download error")
+        } finally {
+            activeConnection = null
+            connection?.disconnect()
         }
     }
 
-    /**
-     * Cancel any in-progress download.
-     */
     fun cancel() {
-        currentJob?.cancel()
-    }
-
-    // ── Private helpers ──
-    private suspend fun copyAndHash(
-        input: InputStream,
-        output: File,
-        totalBytes: Long
-    ): DownloadProgress {
-        var downloaded = 0L
-        val buffer = ByteArray(8192)
-        val digest = MessageDigest.getInstance("SHA-256")
-        output.outputStream().use { out ->
-            var read: Int
-            while (read = input.read(buffer), read != -1) {
-                out.write(buffer, 0, read)
-                digest.update(buffer, 0, read)
-                downloaded += read
-            }
-        }
-        return DownloadProgress(
-            totalBytes = totalBytes,
-            downloadedBytes = downloaded,
-            percent = if (totalBytes > 0) downloaded.toFloat() / totalBytes else 0f,
-        )
-    }
-
-    private fun sha256File(file: File): String {
-        val digest = MessageDigest.getInstance("SHA-256")
-        file.inputStream().use { input ->
-            val buffer = ByteArray(8192)
-            var read: Int
-            while (read = input.read(buffer), read != -1) {
-                digest.update(buffer, 0, read)
-            }
-        }
-        return digest.digest().joinToString("") { "%02x".format(it) }
+        activeConnection?.disconnect()
     }
 
     companion object {
+        private const val MAX_DOWNLOAD_BYTES = 1024L * 1024L * 1024L
         @Volatile private var instance: UpdateDownloader? = null
-        fun get(context: Context): UpdateDownloader {
-            return instance ?: synchronized(this) {
-                instance ?: UpdateDownloader(
-                    context.applicationContext,
-                    CoroutineScope(Dispatchers.Main.immediate)
-                ).also { instance = it }
+
+        fun get(context: Context): UpdateDownloader =
+            instance ?: synchronized(this) {
+                instance ?: UpdateDownloader(context.applicationContext).also { instance = it }
             }
-        }
     }
 }
