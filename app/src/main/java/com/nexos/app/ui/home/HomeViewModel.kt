@@ -32,8 +32,8 @@ class HomeViewModel : ViewModel() {
     private suspend fun loadInitialState() {
         // Placeholder: real device detection lands in Milestone 3 (Device Intelligence)
         _deviceStatus.value = _deviceStatus.value.copy(
-            cpuUsage = null,
-            gpuUsage = null,
+            cpuUsagePercent = null,
+            gpuUsagePercent = null,
             ramUsedPercent = null,
             temperatureCelsius = null,
             refreshRateHz = null,
