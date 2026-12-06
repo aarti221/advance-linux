@@ -1,18 +1,15 @@
 buildscript {
-    val composeBom: String by extra
-    val composeCompiler: String by extra
-    val kotlin: String by extra
-    val agp: String by extra
-
     extra["composeBom"] = "2024.09.00"
     extra["composeCompiler"] = "1.5.15"
     extra["kotlin"] = "1.9.25"
     extra["agp"] = "8.4.0"
 
+    val agp: String = extra["agp"] as String
+    val kotlin: String = extra["kotlin"] as String
+
     dependencies {
         classpath("com.android.tools.build:gradle:$agp")
         classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin")
-        classpath("androidx.navigation:navigation-safe-args-gradle-plugin:2.7.7")
     }
 }
 
