@@ -28,14 +28,14 @@
     <color name="nexos_text_soft">#6E7A90</color>
 
     <!-- Glass / translucent -->
-    <color name="nexos_glass_fill">rgba(255, 255, 255, 0.06)</color>
-    <color name="nexos_glass_fill_strong">rgba(255, 255, 255, 0.10)</color>
-    <color name="nexos_glass_stroke">rgba(255, 255, 255, 0.18)</color>
-    <color name="nexos_glass_stroke_soft">rgba(255, 255, 255, 0.08)</color>
+    <color name="nexos_glass_fill">#0FFFFFFF</color>
+    <color name="nexos_glass_fill_strong">#19FFFFFF</color>
+    <color name="nexos_glass_stroke">#2DFFFFFF</color>
+    <color name="nexos_glass_stroke_soft">#14FFFFFF</color>
 
     <!-- Electric blue accents -->
-    <color name="nexos_accent_glow">rgba(0, 212, 255, 0.35)</color>
-    <color name="nexos_accent_dim">rgba(0, 212, 255, 0.12)</color>
+    <color name="nexos_accent_glow">#5900D4FF</color>
+    <color name="nexos_accent_dim">#1E00D4FF</color>
     <color name="nexos_energy_pulse">#00D4FF</color>
 
     <!-- Status colors -->
@@ -59,7 +59,7 @@
     <color name="color_background">#050A14</color>
     <color name="color_on_background">#FFFFFF</color>
     <color name="color_on_surface">#FFFFFF</color>
-    <color name="color_outline">rgba(255, 255, 255, 0.12)</color>
+    <color name="color_outline">#1EFFFFFF</color>
     <color name="color_inverse_surface">#1A263E</color>
     <color name="color_inverse_on_surface">#FFFFFF</color>
     <color name="color_inverse_primary">#00D4FF</color>
