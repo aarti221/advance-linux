@@ -24,11 +24,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.nexos.app.device-intelligence.ScanStage
-import com.nexos.app.device-intelligence.model.DataProvenance
-import com.nexos.app.device-intelligence.model.DeviceProfile
-import com.nexos.app.device-intelligence.model.TelemetryMetric
-import com.nexos.app.device-intelligence.model.ThermalState
+import com.nexos.app.deviceintelligence.ScanStage
+import com.nexos.app.deviceintelligence.model.DataProvenance
+import com.nexos.app.deviceintelligence.model.DeviceProfile
+import com.nexos.app.deviceintelligence.model.TelemetryMetric
+import com.nexos.app.deviceintelligence.model.ThermalState
 import com.nexos.app.design.NexosColors
 import com.nexos.app.design.NexosTypography
 import com.nexos.app.design.components.ElectricButton

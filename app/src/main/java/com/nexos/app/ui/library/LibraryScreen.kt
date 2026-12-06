@@ -288,7 +288,7 @@ private fun GameCard(
                     color = NexosColors.TextOnSurface,
                 )
                 Text(
-                    text = "${game.category?.capitalize() ?: "App"} ${if (game.isManual) "(manual)" else "(detected")}${if (game.isManual) "" else ")"}",
+                    text = "${game.category?.capitalize() ?: "App"} ${if (game.isManual) "(manual)" else "(detected)"}",
                     style = NexosTypography.LabelSmall,
                     color = NexosColors.TextSoft,
                 )

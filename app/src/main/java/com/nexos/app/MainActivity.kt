@@ -6,7 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import com.nexos.app.ui.theme.NexosTheme
+import com.nexos.app.design.NexosTheme
 
 class MainActivity : ComponentActivity() {
 

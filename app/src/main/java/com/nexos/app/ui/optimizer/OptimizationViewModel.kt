@@ -4,8 +4,8 @@ import android.content.Context
 import android.content.pm.PackageManager
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.nexos.app.device-intelligence.model.DeviceProfile
-import com.nexos.app.device-intelligence.model.ThermalState
+import com.nexos.app.deviceintelligence.model.DeviceProfile
+import com.nexos.app.deviceintelligence.model.ThermalState
 import com.nexos.app.optimization.*
 import com.nexos.app.shizuku.ShizukuManager
 import kotlinx.coroutines.flow.MutableStateFlow

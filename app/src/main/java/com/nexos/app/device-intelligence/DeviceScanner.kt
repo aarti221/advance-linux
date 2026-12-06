@@ -1,4 +1,4 @@
-package com.nexos.app.device-intelligence
+package com.nexos.app.deviceintelligence
 
 import android.app.ActivityManager
 import android.content.Context

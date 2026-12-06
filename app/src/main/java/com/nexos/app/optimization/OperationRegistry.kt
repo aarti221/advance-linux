@@ -2,7 +2,7 @@ package com.nexos.app.optimization
 
 import android.content.Context
 import android.os.Build
-import com.nexos.app.device-intelligence.model.DeviceProfile
+import com.nexos.app.deviceintelligence.model.DeviceProfile
 
 /**
  * OperationClassification — whether an operation reads or modifies system state.

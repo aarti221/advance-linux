@@ -8,7 +8,6 @@ import androidx.lifecycle.viewModelScope
 import com.nexos.app.database.model.GameUiModel
 import com.nexos.app.game-detection.GameRepository
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update

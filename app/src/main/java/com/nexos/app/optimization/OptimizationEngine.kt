@@ -2,7 +2,7 @@ package com.nexos.app.optimization
 
 import android.content.Context
 import android.os.Build
-import com.nexos.app.device-intelligence.model.DeviceProfile
+import com.nexos.app.deviceintelligence.model.DeviceProfile
 import com.nexos.app.shizuku.ShizukuManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

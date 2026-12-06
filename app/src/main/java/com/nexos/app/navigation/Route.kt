@@ -13,9 +13,7 @@ object Route {
     const val PermissionManager = "permission_manager"
     const val Optimizer = "optimizer"
     const val Performance = "performance"
-    const val LandscapeDashboard = "landscape_dashboard"
     const val Overlay = "overlay"
-    const val OverlaySettings = "overlay_settings"
     const val Updates = "updates"
 
     fun asRoute(path: String): String = path
