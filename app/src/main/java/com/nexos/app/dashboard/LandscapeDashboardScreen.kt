@@ -361,9 +361,9 @@ private fun OverviewZone(
                     )
                     snapshot?.let { snap ->
                         MetricDetailRow(label = "RAM", value = snap.ramUsagePercent.value?.let { "${it.toInt()}%" } ?: "--", provenance = snap.ramUsagePercent.provenance)
-                        MetricDetailRow(label = "Battery", value = snap.batteryLevelPercent.value?.let { "${it}%" } ?: "--", unit = "%", provenance = snap.batteryLevelPercent.provenance)
-                        MetricDetailRow(label = "Temp", value = snap.deviceTemperatureCelsius.value?.let { "${it.toInt()}°C" } ?: "--", unit = "°C", provenance = snap.deviceTemperatureCelsius.provenance)
-                        MetricDetailRow(label = "Refresh", value = snap.refreshRateHz.value?.let { "${it.toInt()} Hz" } ?: "--", unit = "Hz", provenance = snap.refreshRateHz.provenance)
+                        MetricDetailRow(label = "Battery", value = snap.batteryLevelPercent.value?.let { "${it}%" } ?: "--", provenance = snap.batteryLevelPercent.provenance)
+                        MetricDetailRow(label = "Temp", value = snap.deviceTemperatureCelsius.value?.let { "${it.toInt()}°C" } ?: "--", provenance = snap.deviceTemperatureCelsius.provenance)
+                        MetricDetailRow(label = "Refresh", value = snap.refreshRateHz.value?.let { "${it.toInt()} Hz" } ?: "--", provenance = snap.refreshRateHz.provenance)
                     }
                 }
             }

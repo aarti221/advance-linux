@@ -167,7 +167,7 @@ class DeviceScanner internal constructor(
     /**
      * Execute a single scan stage and return findings.
      */
-    private suspend fun <T> runStage(stage: ScanStage, block: suspend () -> Map<String, String>): Map<String, String> {
+    private suspend fun runStage(stage: ScanStage, block: suspend () -> Map<String, String>): Map<String, String> {
         return withContext(Dispatchers.Default) {
             val findings = try {
                 block()

@@ -27,7 +27,7 @@ object NexosMotion {
 
     // Spring specs for physical-feeling transitions
     val SpringGentle: FiniteAnimationSpec<Float> = spring(
-        dampingRatio = Spring.DampingRatioMediumLowBouncy,
+        dampingRatio = Spring.DampingRatioMediumBouncy,
         stiffness = Spring.StiffnessLow,
     )
 

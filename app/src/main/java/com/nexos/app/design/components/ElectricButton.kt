@@ -78,8 +78,8 @@ fun ElectricButton(
             }
             .pointerInput(enabled) {
                 detectTapGestures(
-                    onPress = { isPressed ->
-                        if (enabled) pressed = isPressed
+                    onPress = {
+                        if (enabled) pressed = true
                         tryAwaitRelease()
                         pressed = false
                     },
@@ -163,8 +163,8 @@ fun OutlineButton(
             }
             .pointerInput(enabled) {
                 detectTapGestures(
-                    onPress = { isPressed ->
-                        if (enabled) pressed = isPressed
+                    onPress = {
+                        if (enabled) pressed = true
                         tryAwaitRelease()
                         pressed = false
                     },

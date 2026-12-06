@@ -135,10 +135,6 @@ object SafeShellExecutor {
             }
             return@withContext result ?: throw CancellationException("Direct command timed out")
         }
-
-    companion object {
-        private val TAG = "NexosSafeShell"
-    }
 }
 
 /**

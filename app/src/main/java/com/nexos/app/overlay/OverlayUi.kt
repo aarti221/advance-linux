@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import CircleShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Gamepad
@@ -103,7 +103,7 @@ private fun NexusHandle(
     GlassSurface(
         modifier = Modifier
             .size(56.dp)
-            .clickable(onToggle),
+            .clickable { onToggle() },
         cornerDp = 28.dp,
         fillAlpha = 0.85f,
         strokeAlpha = 0.5f,
@@ -168,7 +168,7 @@ private fun OverlayPanel(
                     imageVector = Icons.Default.Close,
                     contentDescription = "Close",
                     tint = NexosColors.TextSoft,
-                    modifier = Modifier.size(20.dp).clickable(onClose),
+                    modifier = Modifier.size(20.dp).clickable { onClose() },
                 )
             }
 
@@ -294,7 +294,7 @@ private fun QuickControlButton(
 ) {
     GlassSurface(
         modifier = Modifier
-            .clickable(onClick)
+            .clickable { onClick() }
             .size(40.dp),
         cornerDp = 12.dp,
         fillAlpha = if (active) 0.30f else 0.10f,

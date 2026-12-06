@@ -150,7 +150,7 @@ class GameRepository private constructor(
     ): Int {
         var score = 0
         val lowerPkg = packageName.lowercase()
-        val label = (activityInfo.loadLabel(context.packageManager) ?: "").lowercase()
+        val label = activityInfo.loadLabel(context.packageManager).toString().lowercase()
 
         // Package name indicators
         val gameKeywords = listOf(
