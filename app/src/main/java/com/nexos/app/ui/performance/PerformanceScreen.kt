@@ -26,7 +26,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.nexos.app.monitoring.model.DataProvenance
+import com.nexos.app.util.viewModelFactory
+import com.nexos.app.deviceintelligence.model.DataProvenance
+import com.nexos.app.monitoring.model.MonitoringMetric
 import com.nexos.app.monitoring.model.MonitoringSnapshot
 import com.nexos.app.monitoring.model.SamplingMode
 import com.nexos.app.design.NexosColors
@@ -47,7 +49,7 @@ fun PerformanceScreen(
 ) {
     val context: Context = LocalContext.current
     val viewModel: PerformanceViewModel = viewModel(
-        factory = { PerformanceViewModel.create(context) }
+        factory = viewModelFactory { PerformanceViewModel.create(context) }
     )
 
     val snapshot by viewModel.snapshot.collectAsState()
@@ -413,6 +415,7 @@ private fun provenanceTag(
         provenance == DataProvenance.MEASURED -> " [measured]"
         provenance == DataProvenance.SYSTEM_REPORTED -> " [system]"
         provenance == DataProvenance.ESTIMATED -> " [estimated]"
-        DataProvenance.UNAVAILABLE -> " [unavailable]"
+        provenance == DataProvenance.UNAVAILABLE -> " [unavailable]"
+        else -> ""
     }
 }

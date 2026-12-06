@@ -11,6 +11,10 @@ import com.nexos.app.shizuku.ShizukuManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.SharingStarted
+import com.nexos.app.shizuku.ConnectionState
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -144,8 +148,9 @@ class OptimizationViewModel private constructor(
     /**
      * Whether Shizuku is connected (needed for modifying operations).
      */
-    val isShizukuConnected: StateFlow<Boolean>
-        get() = shizuku.connectionState.map { it == ConnectionState.CONNECTED }
+    val isShizukuConnected: StateFlow<Boolean> = shizuku.connectionState
+        .map { state -> state == ConnectionState.CONNECTED }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     /**
      * Whether the device can safely run Performance/Extreme profiles (thermal guard).

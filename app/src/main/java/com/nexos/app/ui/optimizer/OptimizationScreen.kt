@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.nexos.app.util.viewModelFactory
 import com.nexos.app.optimization.*
 import com.nexos.app.design.NexosColors
 import com.nexos.app.design.NexosTypography
@@ -43,7 +44,7 @@ fun OptimizationScreen(
 ) {
     val context: Context = LocalContext.current
     val viewModel: OptimizationViewModel = viewModel(
-        factory = { OptimizationViewModel.create(context) }
+        factory = viewModelFactory { OptimizationViewModel.create(context) }
     )
 
     val operations by viewModel.operations.collectAsState()

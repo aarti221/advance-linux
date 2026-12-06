@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.nexos.app.util.viewModelFactory
 import com.nexos.app.core.model.DeviceStatus
 import com.nexos.app.core.model.PerformanceMode
 import com.nexos.app.database.model.GameUiModel
@@ -40,7 +41,7 @@ fun HomeScreen(
     val context: Context = LocalContext.current
     val viewModel: HomeViewModel = viewModel(factory = Injection.viewModelFactory())
     val library: com.nexos.app.ui.library.LibraryViewModel = viewModel(
-        factory = { com.nexos.app.ui.library.LibraryViewModel.create(context) }
+        factory = viewModelFactory { com.nexos.app.ui.library.LibraryViewModel.create(context) }
     )
 
     val status by viewModel.deviceStatus.collectAsState()

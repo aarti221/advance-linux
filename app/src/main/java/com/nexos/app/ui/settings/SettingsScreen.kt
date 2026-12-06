@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.nexos.app.util.viewModelFactory
 import com.nexos.app.design.NexosColors
 import com.nexos.app.design.NexosTypography
 import com.nexos.app.design.components.ElectricButton
@@ -49,7 +50,7 @@ fun SettingsScreen(
 ) {
     val context: Context = LocalContext.current
     val viewModel: SettingsViewModel = viewModel(
-        factory = { SettingsViewModel.create(context) }
+        factory = viewModelFactory { SettingsViewModel.create(context) }
     )
 
     val theme by viewModel.theme.collectAsState()

@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -29,6 +31,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.nexos.app.util.viewModelFactory
 import com.nexos.app.database.model.GameUiModel
 import com.nexos.app.design.NexosColors
 import com.nexos.app.design.NexosTypography
@@ -50,7 +53,7 @@ fun LibraryScreen(
 ) {
     val context: Context = LocalContext.current
     val viewModel: LibraryViewModel = viewModel(
-        factory = { LibraryViewModel.create(context) }
+        factory = viewModelFactory { LibraryViewModel.create(context) }
     )
 
     val games by viewModel.games.collectAsState()
@@ -96,11 +99,10 @@ fun LibraryScreen(
                 onValueChange = { viewModel.setSearchQuery(it) },
                 label = { Text(text = "Search games", style = NexosTypography.BodyMedium) },
                 placeholder = { Text(text = "Search games", style = NexosTypography.BodyMedium.copy(color = NexosColors.TextSoft)) },
-                keyboardOptions = KeyboardOptions(capitalization = android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS),
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrect = false),
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-                colors = androidx.compose.material3.TextFieldDefaults.textFieldColors(
-                    backgroundColor = Color.Transparent,
+                colors = androidx.compose.material3.TextFieldDefaults.colors(
                     unfocusedContainerColor = Color.Transparent,
                     focusedContainerColor = Color.Transparent,
                 ),
@@ -209,11 +211,24 @@ fun LibraryScreen(
             onDismissRequest = { showAddDialog = false },
             title = { Text(text = "Add Game Manually", style = NexosTypography.HeadlineSmall) },
             text = {
-                Text(
-                    text = "Enter the app's package name (e.g. com.example.game)",
-                    style = NexosTypography.BodyMedium,
-                    color = NexosColors.TextDim,
-                )
+                Column {
+                    Text(
+                        text = "Enter the app's package name (e.g. com.example.game)",
+                        style = NexosTypography.BodyMedium,
+                        color = NexosColors.TextDim,
+                    )
+                    TextField(
+                        value = manualPackageName,
+                        onValueChange = { manualPackageName = it },
+                        label = { Text(text = "Package Name") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(
+                            capitalization = KeyboardCapitalization.None,
+                            autoCorrect = false,
+                        ),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
             },
             confirmButton = {
                 TextButton(
@@ -233,19 +248,7 @@ fun LibraryScreen(
                     Text(text = "Cancel")
                 }
             },
-        ) {
-            TextField(
-                value = manualPackageName,
-                onValueChange = { manualPackageName = it },
-                label = { Text(text = "Package Name") },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(
-                    capitalization = android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS,
-                    autoCorrect = false,
-                ),
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
+        )
     }
 }
 

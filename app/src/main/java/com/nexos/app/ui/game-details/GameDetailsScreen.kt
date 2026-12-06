@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.nexos.app.util.viewModelFactory
 import com.nexos.app.core.model.PerformanceMode
 import com.nexos.app.design.NexosColors
 import com.nexos.app.design.NexosTypography
@@ -45,7 +46,7 @@ fun GameDetailsScreen(
 ) {
     val context: Context = LocalContext.current
     val viewModel: GameDetailsViewModel = viewModel(
-        factory = { GameDetailsViewModel.create(context, packageName) }
+        factory = viewModelFactory { GameDetailsViewModel.create(context, packageName) }
     )
 
     val game by viewModel.game.collectAsState()

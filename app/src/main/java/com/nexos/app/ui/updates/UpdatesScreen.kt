@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.nexos.app.util.viewModelFactory
 import com.nexos.app.design.NexosColors
 import com.nexos.app.design.NexosTypography
 import com.nexos.app.design.components.ElectricButton
@@ -48,7 +49,7 @@ fun UpdatesScreen(
 ) {
     val context: Context = LocalContext.current
     val viewModel: UpdateViewModel = viewModel(
-        factory = { com.nexos.app.updater.UpdateViewModel.create(context) }
+        factory = viewModelFactory { com.nexos.app.updater.UpdateViewModel.create(context, com.nexos.app.BuildConfig.UPDATE_BASE_URL) }
     )
 
     val status by viewModel.status.collectAsState()

@@ -5,6 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nexos.app.monitoring.MonitoringManager
 import com.nexos.app.monitoring.model.SamplingMode
+import com.nexos.app.monitoring.model.MonitoringSnapshot
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -29,10 +31,17 @@ class PerformanceViewModel private constructor(
     val mode: StateFlow<SamplingMode> = _mode.asStateFlow()
 
     init {
-        manager.snapshot.collect { snap ->
-            _snapshot.value = snap
-        }
         _isMonitoring.value = manager.isMonitoring.value
+        viewModelScope.launch {
+            manager.snapshot.collect { snap ->
+                _snapshot.value = snap
+            }
+        }
+        viewModelScope.launch {
+            manager.isMonitoring.collect { active ->
+                _isMonitoring.value = active
+            }
+        }
     }
 
     fun startMonitoring(mode: SamplingMode = SamplingMode.ACTIVE) {

@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.nexos.app.util.viewModelFactory
 import com.nexos.app.core.model.PerformanceMode
 import com.nexos.app.dashboard.components.MiniGraph
 import com.nexos.app.dashboard.components.PerformanceGraph
@@ -59,7 +60,7 @@ fun LandscapeDashboardScreen(
 ) {
     val context: Context = LocalContext.current
     val viewModel: LandscapeDashboardViewModel = viewModel(
-        factory = { LandscapeDashboardViewModel.create(context) }
+        factory = viewModelFactory { LandscapeDashboardViewModel.create(context) }
     )
 
     val snapshot by viewModel.snapshot.collectAsState()

@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.nexos.app.util.viewModelFactory
 import com.nexos.app.design.NexosColors
 import com.nexos.app.design.NexosTypography
 import com.nexos.app.design.components.ElectricButton
@@ -43,7 +44,7 @@ fun ShizukuConnectionScreen(
 ) {
     val context: Context = LocalContext.current
     val viewModel: ShizukuConnectionViewModel = viewModel(
-        factory = { ShizukuConnectionViewModel.create(context) }
+        factory = viewModelFactory { ShizukuConnectionViewModel.create(context) }
     )
 
     val isInstalled by viewModel.isInstalled.collectAsState()

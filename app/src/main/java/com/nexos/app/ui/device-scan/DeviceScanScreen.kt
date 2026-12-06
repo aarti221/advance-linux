@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.nexos.app.util.viewModelFactory
 import com.nexos.app.deviceintelligence.ScanStage
 import com.nexos.app.deviceintelligence.model.DataProvenance
 import com.nexos.app.deviceintelligence.model.DeviceProfile
@@ -47,7 +48,7 @@ fun DeviceScanScreen(
 ) {
     val context: Context = LocalContext.current
     val viewModel: DeviceScanViewModel = viewModel(
-        factory = { DeviceScanViewModel.create(context) }
+        factory = viewModelFactory { DeviceScanViewModel.create(context) }
     )
 
     val isScanning by viewModel.isScanning.collectAsState()

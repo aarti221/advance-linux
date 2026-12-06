@@ -11,6 +11,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -67,17 +70,20 @@ class LibraryViewModel private constructor(
     /**
      * Returns games filtered by current search query and manual-only filter.
      */
-    val filteredGames: StateFlow<List<GameUiModel>>
-        get() = _games.map { games ->
-            val query = _searchQuery.value.lowercase()
-            val manualOnly = _filterManualOnly.value
-            games.filter { game ->
-                val matchesSearch = game.name.lowercase().contains(query) ||
-                    game.packageName.lowercase().contains(query)
-                val matchesFilter = !manualOnly || game.isManual
-                matchesSearch && matchesFilter
-            }
+    val filteredGames: StateFlow<List<GameUiModel>> = combine(
+        _games,
+        _searchQuery,
+        _filterManualOnly,
+    ) { games, query, manualOnly ->
+        val normalizedQuery = query.trim().lowercase()
+        games.filter { game ->
+            val matchesSearch = normalizedQuery.isEmpty() ||
+                game.name.lowercase().contains(normalizedQuery) ||
+                game.packageName.lowercase().contains(normalizedQuery)
+            val matchesFilter = !manualOnly || game.isManual
+            matchesSearch && matchesFilter
         }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /**
      * Scan installed apps for games.

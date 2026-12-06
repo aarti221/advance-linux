@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.nexos.app.util.viewModelFactory
 import com.nexos.app.permissions.PermissionItem
 import com.nexos.app.permissions.PermissionManagerViewModel
 import com.nexos.app.permissions.PermissionStatus
@@ -48,7 +49,7 @@ fun PermissionManagerScreen(
 ) {
     val context: Context = LocalContext.current
     val viewModel: PermissionManagerViewModel = viewModel(
-        factory = { PermissionManagerViewModel.create(context) }
+        factory = viewModelFactory { PermissionManagerViewModel.create(context) }
     )
 
     val permissions by viewModel.permissions.collectAsState()

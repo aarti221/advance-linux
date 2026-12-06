@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.nexos.app.util.viewModelFactory
 import com.nexos.app.design.NexosColors
 import com.nexos.app.design.NexosTypography
 import com.nexos.app.design.components.ElectricButton
@@ -45,7 +46,7 @@ fun OverlaySettingsScreen(
 ) {
     val context: Context = LocalContext.current
     val viewModel: com.nexos.app.overlay.OverlaySettingsViewModel = viewModel(
-        factory = { com.nexos.app.overlay.OverlaySettingsViewModel.create(context) }
+        factory = viewModelFactory { com.nexos.app.overlay.OverlaySettingsViewModel.create(context) }
     )
 
     val isPermissionGranted by viewModel.isPermissionGranted.collectAsState()

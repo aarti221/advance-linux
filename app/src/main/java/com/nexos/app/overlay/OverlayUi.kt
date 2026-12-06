@@ -26,6 +26,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.nexos.app.util.viewModelFactory
 import com.nexos.app.core.model.PerformanceMode
 import com.nexos.app.monitoring.model.DataProvenance
 import com.nexos.app.monitoring.model.MonitoringSnapshot
@@ -46,7 +47,7 @@ fun OverlayUi(
 ) {
     val context: Context = LocalContext.current
     val viewModel: OverlayViewModel = viewModel(
-        factory = { OverlayViewModel.create(context) }
+        factory = viewModelFactory { OverlayViewModel.create(context) }
     )
 
     val isExpanded by viewModel.isExpanded.collectAsState()
