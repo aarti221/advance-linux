@@ -1,10 +1,15 @@
 buildscript {
-    ext {
-        composeBom = "2024.09.00"
-        composeCompiler = "1.5.15"
-        kotlin = "1.9.25"
-        agp = "8.4.0"
-    }
+    val composeBom: String by extra
+    val composeCompiler: String by extra
+    val kotlin: String by extra
+    val agp: String by extra
+
+    // Initialize extra properties from gradle.properties or defaults
+    extra["composeBom"] = "2024.09.00"
+    extra["composeCompiler"] = "1.5.15"
+    extra["kotlin"] = "1.9.25"
+    extra["agp"] = "8.4.0"
+
     dependencies {
         classpath("com.android.tools.build:gradle:$agp")
         classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin")
@@ -27,7 +32,7 @@ allprojects {
                         details.useTarget(
                             details.requested.group,
                             details.requested.name,
-                            composeCompiler,
+                            extra["composeCompiler"] as String,
                             "Force Compose compiler version"
                         )
                     }
