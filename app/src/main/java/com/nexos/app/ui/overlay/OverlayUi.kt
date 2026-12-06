@@ -15,6 +15,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Icons
 import androidx.compose.material3.Text
+import androidx.compose.material3.Divider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -28,7 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nexos.app.core.model.PerformanceMode
-import com.nexos.app.monitoring.model.DataProvenance
+import com.nexos.app.deviceintelligence.model.DataProvenance
 import com.nexos.app.monitoring.model.MonitoringSnapshot
 import com.nexos.app.design.NexosColors
 import com.nexos.app.design.NexosTypography
@@ -56,7 +57,6 @@ fun OverlayUi(
     val currentMode by viewModel.currentMode.collectAsState()
     val isMonitoring by viewModel.isMonitoring.collectAsState()
 
-    // Start monitoring when overlay is created
     LaunchedEffect(Unit) {
         viewModel.startMonitoring()
     }
@@ -73,13 +73,11 @@ fun OverlayUi(
                 }
             },
     ) {
-        // Floating handle (collapsed state) - always visible
         NexusHandle(
             onToggle = { viewModel.toggleExpanded() },
             isMonitoring = isMonitoring,
         )
 
-        // Expanded panel
         if (isExpanded) {
             OverlayPanel(
                 snapshot = snapshot,
@@ -93,9 +91,6 @@ fun OverlayUi(
     }
 }
 
-/**
- * NexusHandle — small floating handle for the collapsed overlay.
- */
 @Composable
 private fun NexusHandle(
     onToggle: () -> Unit,
@@ -133,9 +128,6 @@ private fun NexusHandle(
     }
 }
 
-/**
- * OverlayPanel — expanded overlay with metrics and quick controls.
- */
 @Composable
 private fun OverlayPanel(
     snapshot: MonitoringSnapshot?,
@@ -158,7 +150,6 @@ private fun OverlayPanel(
             modifier = androidx.compose.foundation.layout.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            // Header
             androidx.compose.foundation.layout.Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -178,7 +169,6 @@ private fun OverlayPanel(
                 )
             }
 
-            // Metrics grid
             MetricRow(label = "CPU", value = cpuValue(snapshot), provenance = cpuProvenance(snapshot))
             MetricRow(label = "GPU", value = gpuValue(snapshot), provenance = gpuProvenance(snapshot))
             MetricRow(label = "RAM", value = ramValue(snapshot), provenance = ramProvenance(snapshot))
@@ -190,7 +180,6 @@ private fun OverlayPanel(
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            // Quick controls
             Text(
                 text = "Quick Controls",
                 style = NexosTypography.LabelSmall,
@@ -218,13 +207,11 @@ private fun OverlayPanel(
                 )
             }
 
-            // Mode switcher
             PerformanceModeRow(
                 currentMode = currentMode,
                 onModeChange = onModeChange,
             )
 
-            // Settings link
             androidx.compose.foundation.layout.Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -239,9 +226,6 @@ private fun OverlayPanel(
     }
 }
 
-/**
- * MetricRow — a single overlay metric row.
- */
 @Composable
 private fun MetricRow(
     label: String,
@@ -271,9 +255,6 @@ private fun MetricRow(
     }
 }
 
-/**
- * PerformanceModeRow — mode selector in overlay.
- */
 @Composable
 private fun PerformanceModeRow(
     currentMode: PerformanceMode,
@@ -302,9 +283,6 @@ private fun PerformanceModeRow(
     }
 }
 
-/**
- * QuickControlButton — small round button for overlay controls.
- */
 @Composable
 private fun QuickControlButton(
     label: String,
@@ -327,9 +305,6 @@ private fun QuickControlButton(
     }
 }
 
-/**
- * Helper functions to extract values from snapshot.
- */
 private fun cpuValue(snapshot: MonitoringSnapshot?): String {
     return snapshot?.cpuUsagePercent?.value?.let { "${it.toInt()}%" } ?: "--"
 }

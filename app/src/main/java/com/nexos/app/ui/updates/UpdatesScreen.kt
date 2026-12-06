@@ -37,7 +37,7 @@ import com.nexos.app.navigation.Route
 import com.nexos.app.updater.UpdateViewModel
 import com.nexos.app.updater.model.UpdateCheckResult
 import com.nexos.app.updater.model.UpdateStatus
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.Icons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

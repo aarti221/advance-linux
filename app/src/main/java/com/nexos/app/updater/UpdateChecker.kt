@@ -6,7 +6,6 @@ import com.nexos.app.updater.model.UpdateManifest
 import com.nexos.app.updater.model.UpdateStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 
@@ -14,6 +13,7 @@ class UpdateChecker private constructor(
     private val updateBaseUrl: String,
     private val channel: String = "stable"
 ) {
+
     suspend fun checkForUpdates(currentVersionCode: Int): UpdateCheckResult =
         withContext(Dispatchers.IO) {
             if (updateBaseUrl.isBlank()) {
@@ -38,13 +38,6 @@ class UpdateChecker private constructor(
                 }
 
                 val code = connection.responseCode
-                if (!connection.url.protocol.equals("https", ignoreCase = true)) {
-                    return@withContext UpdateCheckResult(
-                        status = UpdateStatus.ERROR,
-                        manifest = null,
-                        error = "Manifest request redirected to an insecure URL."
-                    )
-                }
                 if (code != HttpURLConnection.HTTP_OK) {
                     return@withContext UpdateCheckResult(
                         status = UpdateStatus.ERROR,
@@ -78,47 +71,52 @@ class UpdateChecker private constructor(
                     } else {
                         UpdateStatus.UP_TO_DATE
                     },
-                    manifest = manifest
+                    manifest = manifest,
+                    error = null
                 )
             } catch (e: Exception) {
-                UpdateCheckResult(
+                return@withContext UpdateCheckResult(
                     status = UpdateStatus.ERROR,
                     manifest = null,
-                    error = e.message ?: "Unknown update-check error"
+                    error = "Update check failed: ${e.message}"
                 )
             } finally {
                 connection?.disconnect()
             }
         }
-
-    private fun parseManifest(json: String): UpdateManifest? = try {
-        val obj = JSONObject(json)
-        UpdateManifest(
-            versionCode = obj.optInt("versionCode", 0),
-            versionName = obj.optString("versionName", ""),
-            downloadUrl = obj.optString("downloadUrl", ""),
-            sha256 = obj.optString("sha256", ""),
-            releaseNotes = obj.optString("releaseNotes", ""),
-            minSupportedVersionCode = obj.optInt("minSupportedVersionCode", 1),
-            publishedAt = obj.optString("publishedAt", ""),
-            channel = obj.optString("channel", "stable")
-        )
-    } catch (_: Exception) {
-        null
     }
 
-    companion object {
-        @Volatile private var instance: UpdateChecker? = null
+    private fun parseManifest(json: String): UpdateManifest? {
+        return try {
+            val versionCode = extractInt(json, "versionCode") ?: 0
+            val versionName = extractString(json, "versionName") ?: "0.0.0"
+            val downloadUrl = extractString(json, "downloadUrl") ?: ""
+            val sha256 = extractString(json, "sha256") ?: ""
+            val releaseNotes = extractString(json, "releaseNotes") ?: ""
+            val channel = extractString(json, "channel") ?: "stable"
 
-        fun get(context: Context, updateBaseUrl: String, channel: String = "stable"): UpdateChecker {
-            // Do not retain an Activity context; this class currently needs no Context.
-            context.applicationContext
-            return synchronized(this) {
-                val existing = instance
-                if (existing != null && existing.updateBaseUrl == updateBaseUrl &&
-                    existing.channel == channel
-                ) existing else UpdateChecker(updateBaseUrl, channel).also { instance = it }
-            }
+            UpdateManifest(
+                versionCode = versionCode,
+                versionName = versionName,
+                downloadUrl = downloadUrl,
+                sha256 = sha256,
+                releaseNotes = releaseNotes,
+                channel = channel,
+            )
+        } catch (_: Exception) {
+            null
         }
+    }
+
+    private fun extractInt(json: String, key: String): Int? {
+        val pattern = "\"$key\"\\s*:\\s*(\\d+)".toRegex()
+        val match = pattern.find(json)
+        return match?.groupValues?.get(1)?.toIntOrNull()
+    }
+
+    private fun extractString(json: String, key: String): String? {
+        val pattern = "\"$key\"\\s*:\\s*\"([^\"]*)\"".toRegex()
+        val match = pattern.find(json)
+        return match?.groupValues?.get(1)
     }
 }
