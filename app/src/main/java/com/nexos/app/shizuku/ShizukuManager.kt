@@ -4,7 +4,6 @@ import android.content.Context
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.IBinder
-import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,13 +14,6 @@ import kotlinx.coroutines.withContext
 import com.nexos.app.optimization.SafeShellExecutor
 import com.nexos.app.optimization.PrivilegedShellResult
 
-/**
- * ShizukuManager — wraps the official Shizuku API for Nexos Enhanced mode.
- *
- * Shizuku is OPTIONAL. Standard mode works without it.
- * This manager only provides a controlled bridge to Shizuku's UserService;
- * it never exposes an unrestricted shell.
- */
 class ShizukuManager private constructor(
     private val context: Context,
     private val scope: CoroutineScope
@@ -45,22 +37,11 @@ class ShizukuManager private constructor(
         refreshStatus()
     }
 
-    /**
-     * Refresh all Shizuku status flags from the system.
-     * Shizuku library is optional; without it, Shizuku is reported as not installed.
-     */
     fun refreshStatus() {
         _isInstalled.value = false
-        // Permission grant and service running are checked when we attempt to bind.
         _connectionState.value = if (binder != null) ConnectionState.CONNECTED else ConnectionState.DISCONNECTED
     }
 
-    /**
-     * Attempt to bind to the Shizuku UserService.
-     * Returns true if the binder was obtained. Permission must already be granted
-     * by the user via the Shizuku app before binding will succeed.
-     * Shizuku library is optional; without it, connection always fails.
-     */
     suspend fun connect(): Boolean {
         return withContext(Dispatchers.Default) {
             _connectionState.value = ConnectionState.DISCONNECTED
@@ -68,9 +49,6 @@ class ShizukuManager private constructor(
         }
     }
 
-    /**
-     * Disconnect from Shizuku.
-     */
     fun disconnect() {
         binder = null
         _connectionState.value = ConnectionState.DISCONNECTED
@@ -78,17 +56,12 @@ class ShizukuManager private constructor(
         _isPermissionGranted.value = false
     }
 
-    /**
-     * Execute a privileged operation through Shizuku, if connected.
-     * The operation must be pre-approved in the OperationRegistry.
-     */
     suspend fun executePrivileged(operationId: String, args: List<String>): PrivilegedShellResult {
         if (binder == null || !_isPermissionGranted.value) {
             return PrivilegedShellResult.failure("Shizuku not connected or permission not granted")
         }
         return withContext(Dispatchers.Default) {
             try {
-                // Delegate to the SafeShellExecutor with the Shizuku binder
                 SafeShellExecutor.executeViaShizuku(binder!!, operationId, args)
             } catch (e: Exception) {
                 PrivilegedShellResult.failure("Execution error: ${e.message}")
@@ -96,11 +69,8 @@ class ShizukuManager private constructor(
         }
     }
 
-    /**
-     * Check whether the Shizuku service appears to be running (best-effort).
-     */
     fun probeServiceRunning(): Boolean {
-        return false // Shizuku library not available; service cannot be running
+        return false
     }
 
     companion object {
@@ -115,9 +85,6 @@ class ShizukuManager private constructor(
     }
 }
 
-/**
- * Shizuku connection states.
- */
 enum class ConnectionState {
     DISCONNECTED, CONNECTING, CONNECTED, PERMISSION_REQUIRED
 }
