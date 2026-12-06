@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nexos.app.util.viewModelFactory
 import com.nexos.app.deviceintelligence.ScanStage
@@ -244,17 +245,16 @@ private fun StageRow(
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.weight(1f))
 
             // Show first finding if available
-            findings.firstOrNull()?.let { (key, value) ->
-                if (value.isNotBlank()) {
-                    Text(
-                        text = "$key: $value",
-                        style = NexosTypography.MonoMedium.copy(
-                            fontSize = 11.sp,
-                            color = NexosColors.TextSoft,
-                        ),
-                        maxLines = 2,
-                    )
-                }
+            val firstFinding = findings.entries.firstOrNull()
+            if (firstFinding != null && firstFinding.value.isNotBlank()) {
+                Text(
+                    text = "${firstFinding.key}: ${firstFinding.value}",
+                    style = NexosTypography.MonoMedium.copy(
+                        fontSize = 11.sp,
+                        color = NexosColors.TextSoft,
+                    ),
+                    maxLines = 2,
+                )
             }
         }
     }
@@ -302,6 +302,6 @@ private fun provenanceTag(
         provenance == DataProvenance.MEASURED -> " [measured]"
         provenance == DataProvenance.SYSTEM_REPORTED -> " [system]"
         provenance == DataProvenance.ESTIMATED -> " [estimated]"
-        DataProvenance.UNAVAILABLE -> " [unavailable]"
+        else -> " [unavailable]"
     }
 }

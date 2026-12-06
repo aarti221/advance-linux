@@ -99,18 +99,21 @@ fun GameDetailsScreen(
                     )
                 }
 
-                Text(
-                    text = game.name,
-                    style = NexosTypography.HeadlineMedium,
-                    color = NexosColors.TextOnSurface,
-                    modifier = Modifier.padding(top = 16.dp),
-                )
+                val gameState = game
+                if (gameState != null) {
+                    Text(
+                        text = gameState.name,
+                        style = NexosTypography.HeadlineMedium,
+                        color = NexosColors.TextOnSurface,
+                        modifier = Modifier.padding(top = 16.dp),
+                    )
 
-                Text(
-                    text = "${game.category?.capitalize() ?: "App"} • ${if (game.isManual) "Manual" else "Detected"}",
-                    style = NexosTypography.BodySmall,
-                    color = NexosColors.TextSoft,
-                )
+                    Text(
+                        text = "${gameState.category?.capitalize() ?: "App"} • ${if (gameState.isManual) "Manual" else "Detected"}",
+                        style = NexosTypography.BodySmall,
+                        color = NexosColors.TextSoft,
+                    )
+                }
 
                 // Performance profile selector
                 GlassCard {

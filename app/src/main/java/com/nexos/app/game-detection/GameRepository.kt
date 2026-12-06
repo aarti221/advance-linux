@@ -233,6 +233,10 @@ class GameRepository private constructor(
         gameDao.markLaunched(packageName)
     }
 
+    suspend fun findByPackageName(packageName: String): GameEntity? {
+        return gameDao.findByPackageName(packageName)
+    }
+
     /**
  * Get all games as a Flow for UI observation.
  */

@@ -3,8 +3,8 @@ package com.nexos.app.ui.device.scan
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.nexos.app.deviceintelligence.DeviceProfile
 import com.nexos.app.deviceintelligence.DeviceScanner
+import com.nexos.app.deviceintelligence.model.DeviceProfile
 import com.nexos.app.deviceintelligence.ScanManager
 import com.nexos.app.deviceintelligence.ScanStage
 import com.nexos.app.deviceintelligence.model.RecommendedProfile

@@ -49,7 +49,7 @@ fun PerformanceScreen(
 ) {
     val context: Context = LocalContext.current
     val viewModel: PerformanceViewModel = viewModel(
-        factory = viewModelFactory { PerformanceViewModel.create(context) }
+        factory = com.nexos.app.util.viewModelFactory<PerformanceViewModel> { PerformanceViewModel.create(context) }
     )
 
     val snapshot by viewModel.snapshot.collectAsState()
